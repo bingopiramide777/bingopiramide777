@@ -1,4 +1,4 @@
-// Despliega bingopiramide777 en Polygon Amoy. No hay claves en el codigo: todo por entorno.
+// Despliega bingopiramide777 en Polygon mainnet (chainId 137). No hay claves en el codigo: todo por entorno.
 // Variables: RPC_URL, DEPLOYER_KEY, REPORT_SIGNER_ADDRESS, OWNER_ADDRESS,
 //            INITIAL_SUPPLY, HALVING_SECONDS, REWARD_FACTOR, ANNUAL_MINT_CAP
 const fs = require("fs");
@@ -7,8 +7,8 @@ const { ethers } = require("ethers");
 
 const ROOT = path.join(__dirname, "..");
 const OWNER = (process.env.OWNER_ADDRESS || "0xb8AE095350e8B141204b4bD61894be08EFed54fc").trim();
-const RPC = process.env.RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com";
-const CHAIN_ID = 80002;
+const RPC = process.env.RPC_URL || "https://polygon-bor-rpc.publicnode.com";
+const CHAIN_ID = 137;
 
 function req(name) {
   const v = process.env[name];

@@ -831,7 +831,7 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/mining/config":
             contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
             clave = (os.environ.get("REPORT_SIGNER_KEY") or "").strip()
-            chain = int(os.environ.get("CHAIN_ID") or "80002")
+            chain = int(os.environ.get("CHAIN_ID") or "137")
             from nucleo import mineria
             self._json({
                 "configured": bool(contrato and clave),
@@ -1329,7 +1329,7 @@ class Manejador(BaseHTTPRequestHandler):
             report_hash = mineria.report_hash_for(peer, nonce)
             ttl = int(os.environ.get("VOUCHER_TTL_SECONDS") or "600")
             deadline = int(time.time()) + ttl
-            chain = int(os.environ.get("CHAIN_ID") or "80002")
+            chain = int(os.environ.get("CHAIN_ID") or "137")
             firma = mineria.firmar_voucher(clave, chain, contrato, user, report_hash, u, deadline)
             _MINERIA_LIBRO[peer] = u
             self._json({"chainId": chain, "contract": contrato, "user": user,
