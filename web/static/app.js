@@ -370,6 +370,7 @@ function abrirAcceso(modo) {
         localStorage.setItem(CLAVE_TOKEN, token);
         localStorage.setItem("bp777_correo", res.correo);
         localStorage.setItem("bp777_admin", res.admin ? "1" : "0");
+        esAdmin = !!res.admin;
         $("#dialogo").hidden = true;
         avisar(t("acceso.bienvenido"), "bien");
         pintarSesion();
