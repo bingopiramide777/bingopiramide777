@@ -6,8 +6,8 @@ const path = require("path");
 const { ethers } = require("ethers");
 
 const ROOT = path.join(__dirname, "..");
-const RPC = process.env.RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com";
-const CHAIN_ID = 80002;
+const RPC = process.env.RPC_URL || "https://polygon-bor-rpc.publicnode.com";
+const CHAIN_ID = 137;
 
 function req(n){ const v=process.env[n]; if(!v){ console.error("Falta:", n); process.exit(1);} return v; }
 

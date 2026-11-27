@@ -1,15 +1,15 @@
-/* Mineria BP777 (bingopiramide777) en Polygon Amoy. Ethers v6 por CDN bajo demanda.
+/* Mineria BP777 (bingopiramide777) en Polygon. Ethers v6 por CDN bajo demanda.
    El contrato NUNCA confia en las unidades del cliente: pide un vale firmado por el
    backend (oraculo) y lo envia a claimMiningReward con la wallet del usuario. */
 (function () {
   "use strict";
 
-  var CHAIN = 80002;
+  var CHAIN = 137;
   var KNOWN = {
-    name: "Polygon Amoy",
-    rpc: "https://polygon-amoy-bor-rpc.publicnode.com",
+    name: "Polygon",
+    rpc: "https://polygon-bor-rpc.publicnode.com",
     symbol: "POL",
-    explorer: "https://amoy.polygonscan.com",
+    explorer: "https://polygonscan.com",
   };
   var MINING_ABI = [
     "function claimMiningReward(bytes32 reportHash,uint256 relayUnits,uint256 storeUnits,uint256 uptimeUnits,uint256 callUnits,uint256 reputationUnits,uint256 deadline,bytes signature)",
