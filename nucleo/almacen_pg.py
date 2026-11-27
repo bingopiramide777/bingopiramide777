@@ -41,10 +41,14 @@ CREATE TABLE IF NOT EXISTS usuarios (
     datos_cobro TEXT NOT NULL DEFAULT '',
     codigo_amigo TEXT NOT NULL DEFAULT '',
     referido_por TEXT NOT NULL DEFAULT '',
+    codigo_invitacion TEXT NOT NULL DEFAULT '',
+    invitado_por TEXT NOT NULL DEFAULT '',
     foto TEXT NOT NULL DEFAULT ''
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_codigo ON usuarios(codigo_amigo)
     WHERE codigo_amigo <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_invitacion ON usuarios(codigo_invitacion)
+    WHERE codigo_invitacion <> '';
 
 CREATE TABLE IF NOT EXISTS referidos (
     id       TEXT PRIMARY KEY,
@@ -284,6 +288,8 @@ class AlmacenPG(Almacen):
                          ("datos_cobro", "TEXT NOT NULL DEFAULT ''"),
                          ("codigo_amigo", "TEXT NOT NULL DEFAULT ''"),
                          ("referido_por", "TEXT NOT NULL DEFAULT ''"),
+                         ("codigo_invitacion", "TEXT NOT NULL DEFAULT ''"),
+                         ("invitado_por", "TEXT NOT NULL DEFAULT ''"),
                          ("foto", "TEXT NOT NULL DEFAULT ''")),
             "codigos": (("tipo", "TEXT NOT NULL DEFAULT 'recuperacion'"),),
             "partidas": (("sala", "TEXT NOT NULL DEFAULT ''"),
