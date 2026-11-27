@@ -1215,3 +1215,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .portada__contenido::before, .portada::after, .portada__emblema { animation: none; }
 }
+
+
+/* --- Mineria BGP --- */
+.mineria { max-width: 760px; margin: 2rem auto; padding: 1.4rem 1.6rem; border-radius: var(--radio); background: linear-gradient(160deg, var(--tarjeta-alta), var(--tarjeta)); border: 1px solid rgba(255,255,255,.08); box-shadow: var(--sombra); }
+.mineria h2 { margin: 0 0 .4rem; }
+.mineria__unidades { color: var(--gris); font-variant-numeric: tabular-nums; }
+.mineria__acciones { display: flex; gap: .8rem; flex-wrap: wrap; margin: .8rem 0; }
+.mineria__estado { color: var(--dorado-claro); min-height: 1.2em; }

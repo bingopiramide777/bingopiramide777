@@ -43,6 +43,9 @@ NOMBRES_PUESTO = ("Primer lugar", "Segundo lugar", "Tercer lugar")
 # revancha en la misma sala.
 ESPERA_ANUNCIO_GANADORES = 20
 
+# Libro en memoria de unidades de mineria reportadas (el oraculo firma; el contrato paga).
+_MINERIA_LIBRO: dict = {}
+
 # Enlace al vídeo que se muestra en la sección Billetera. Se guarda en la tabla
 # 'meta' para poder cambiarlo desde el panel o pidiéndoselo a Glenis IA.
 CLAVE_VIDEO_BILLETERA = "billetera_video_enlace"
@@ -825,6 +828,26 @@ class Manejador(BaseHTTPRequestHandler):
             self._json({"estado": "bien", "servicio": "Bingo Pirámide 777"})
             return
 
+        if ruta == "/api/mining/config":
+            contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
+            clave = (os.environ.get("REPORT_SIGNER_KEY") or "").strip()
+            chain = int(os.environ.get("CHAIN_ID") or "80002")
+            from nucleo import mineria
+            self._json({
+                "configured": bool(contrato and clave),
+                "chainId": chain,
+                "contract": contrato,
+                "symbol": "BGP",
+                "weights": mineria.PESOS,
+                "rewardFactor": str(mineria.REWARD_FACTOR),
+            })
+            return
+
+        if ruta.startswith("/api/mining/"):
+            peer = ruta[len("/api/mining/"):]
+            self._json({"peerId": peer, "units": _MINERIA_LIBRO.get(peer, {})})
+            return
+
         if ruta == "/api/sesion":
             # Quién es de verdad esta sesión. El navegador no se fía de lo que
             # tenga guardado: lo pregunta al servidor cada vez que arranca.
@@ -1276,6 +1299,56 @@ class Manejador(BaseHTTPRequestHandler):
         ruta = urlparse(self.path).path
         datos = self._leer_json()
         self._fijar_pais(datos)
+
+        if ruta == "/api/mining/voucher":
+            contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
+            clave = (os.environ.get("REPORT_SIGNER_KEY") or "").strip()
+            if not contrato or not clave:
+                self._error("La minería on-chain no está configurada.", 503)
+                return
+            from nucleo import mineria
+            from nucleo.firmas import ErrorDeBilletera, detectar_red
+            user = (datos.get("user") or "").strip()
+            try:
+                if detectar_red(user) != "evm":
+                    self._error("Dirección no válida.", 400)
+                    return
+            except ErrorDeBilletera:
+                self._error("Dirección no válida.", 400)
+                return
+            try:
+                u = {k: int(datos.get(k, 0)) for k in ("relay", "store", "uptime", "call", "reputation")}
+            except (TypeError, ValueError):
+                self._error("Unidades no válidas.", 400)
+                return
+            if any(v < 0 for v in u.values()):
+                self._error("Unidades negativas.", 400)
+                return
+            peer = str(datos.get("peerId") or user)
+            nonce = int(time.time())
+            report_hash = mineria.report_hash_for(peer, nonce)
+            ttl = int(os.environ.get("VOUCHER_TTL_SECONDS") or "600")
+            deadline = int(time.time()) + ttl
+            chain = int(os.environ.get("CHAIN_ID") or "80002")
+            firma = mineria.firmar_voucher(clave, chain, contrato, user, report_hash, u, deadline)
+            _MINERIA_LIBRO[peer] = u
+            self._json({"chainId": chain, "contract": contrato, "user": user,
+                        "reportHash": report_hash, "units": u, "deadline": deadline,
+                        "signature": firma})
+            return
+
+        if ruta == "/api/mining/report":
+            from nucleo import mineria
+            peer = str(datos.get("peerId") or "")
+            try:
+                u = {k: int(datos.get(k, 0)) for k in ("relay", "store", "uptime", "call", "reputation")}
+            except (TypeError, ValueError):
+                self._error("Unidades no válidas.", 400)
+                return
+            if peer:
+                _MINERIA_LIBRO[peer] = u
+            self._json({"ok": True, "peerId": peer, "units": u, "score": mineria.score_de(u)})
+            return
 
         if ruta == "/api/registro":
             try:
