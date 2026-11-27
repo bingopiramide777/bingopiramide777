@@ -47,8 +47,6 @@ CREATE TABLE IF NOT EXISTS usuarios (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_codigo ON usuarios(codigo_amigo)
     WHERE codigo_amigo <> '';
-CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_invitacion ON usuarios(codigo_invitacion)
-    WHERE codigo_invitacion <> '';
 
 CREATE TABLE IF NOT EXISTS referidos (
     id       TEXT PRIMARY KEY,
@@ -315,6 +313,9 @@ class AlmacenPG(Almacen):
                 if nombre not in existentes:
                     with self.transaccion() as c:
                         c.execute(f"ALTER TABLE {tabla} ADD COLUMN {nombre} {definicion}")
+        with self.transaccion() as c:
+            c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_invitacion "
+                      "ON usuarios(codigo_invitacion) WHERE codigo_invitacion <> ''")
 
 
 def _dsn_visible(dsn: str) -> str:
