@@ -230,34 +230,54 @@ class Juego:
             "hora_partida": sala.hora_partida,
         }
 
-    def _crear_admin(self) -> None:
-        """Crea la cuenta de administración si no existe.
+    def _asegurar_admin(self, correo: str, clave: str) -> None:
+        """Dejar una cuenta como administracion, creandola o restableciendola.
 
-        Si no hay clave configurada, se genera una y se muestra una sola vez por
-        consola. Es mejor una clave aleatoria que una por defecto que todos saben.
+        - Si no existe, la crea como admin con la clave dada (o una generada).
+        - Si ya existe y hay clave, le pone esa clave, la promueve a admin, la
+          activa y la marca verificada (cerrando sus sesiones abiertas).
+        - Si ya existe y no hay clave, no toca la contrasena.
+
+        Asi, con BINGO_ADMIN_CLAVE definida, un redeploy restablece el acceso al
+        panel sin necesidad de entrar a la base de datos.
         """
-        if self.usuarios.usuario(self.correo_admin):
-            # Ya existe: puede ser de antes de los referidos, así que se asegura
-            # que tenga su código de amigo y el de invitación a la sala de trabajo.
-            self.usuarios.asegurar_codigo_amigo(self.correo_admin)
-            self.usuarios.asegurar_codigo_invitacion(self.correo_admin)
-            return
-        clave = self.clave_admin
         generada = False
-        if not clave:
-            clave = secrets.token_urlsafe(12)
-            generada = True
-        self.usuarios.asegurar_admin(self.correo_admin, clave)
-        # La cuenta de administración también participa en los referidos y en la
-        # sala de trabajo: se le dan sus dos códigos para que sus pantallas no
-        # salgan vacías.
-        self.usuarios.asegurar_codigo_amigo(self.correo_admin)
-        self.usuarios.asegurar_codigo_invitacion(self.correo_admin)
+        u = self.usuarios.usuario(correo)
+        if u is None:
+            if not clave:
+                clave = secrets.token_urlsafe(12)
+                generada = True
+            self.usuarios.asegurar_admin(correo, clave)
+        elif clave:
+            try:
+                if u.rol != "admin":
+                    self.almacen.cambiar_rol(correo, "admin")
+                self.usuarios.cambiar_clave(correo, clave)
+                self.usuarios.activar(correo, True)
+                self.usuarios.marcar_verificado(correo)
+                print(f"  ADMINISTRACION RESTABLECIDA: {correo}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  No se pudo restablecer {correo}: {exc}")
+        self.usuarios.asegurar_codigo_amigo(correo)
+        self.usuarios.asegurar_codigo_invitacion(correo)
         if generada:
-            print(f"\n  CUENTA DE ADMINISTRACIÓN CREADA\n"
-                  f"  Correo: {self.correo_admin}\n"
+            print(f"\n  CUENTA DE ADMINISTRACION CREADA\n"
+                  f"  Correo: {correo}\n"
                   f"  Clave:  {clave}\n"
-                  f"  Guárdala ahora: no se vuelve a mostrar.\n")
+                  f"  Guardala ahora: no se vuelve a mostrar.\n")
+
+    def _crear_admin(self) -> None:
+        """Prepara la cuenta de administracion y las adicionales opcionales.
+
+        La principal sale de BINGO_ADMIN_EMAIL / BINGO_ADMIN_CLAVE. Las extra
+        (segunda y tercera) de BINGO_ADMIN_EMAIL2/CLAVE2 y 3/CLAVE3: solo se
+        crean o restablecen si su correo esta definido.
+        """
+        self._asegurar_admin(self.correo_admin, self.clave_admin)
+        for sufijo in ("2", "3"):
+            correo = (os.environ.get(f"BINGO_ADMIN_EMAIL{sufijo}") or "").strip().lower()
+            if correo:
+                self._asegurar_admin(correo, os.environ.get(f"BINGO_ADMIN_CLAVE{sufijo}") or "")
 
     def _sala_publica(self, sala) -> dict:
         d = sala.a_dict()
