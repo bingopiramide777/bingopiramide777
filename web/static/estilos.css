@@ -1110,3 +1110,108 @@ input[type="text"], input[type="email"], input[type="password"], select {
   border: 1px solid rgba(247, 201, 72, .3);
 }
 .aviso-carton-lleno::before { content: "🎯"; }
+
+
+/* ============================================================
+   Capa de diseno "Bingo" (2026): aspecto vistoso y festivo.
+   Solo cambia la apariencia; no toca la estructura ni los nombres.
+   ============================================================ */
+
+/* Fondo con luces de feria (bokeh) sobre el oscuro de marca. */
+body {
+  background:
+    radial-gradient(900px 520px at 85% -6%, rgba(255, 107, 0, .22), transparent 60%),
+    radial-gradient(760px 480px at 6% 8%, rgba(214, 51, 132, .30), transparent 62%),
+    radial-gradient(720px 720px at 50% 122%, rgba(123, 44, 191, .38), transparent 60%),
+    linear-gradient(180deg, #141018, #08080b 62%);
+  background-attachment: fixed;
+}
+
+/* Cabecera con degradado y sombra suave. */
+.cabecera {
+  background: linear-gradient(180deg, rgba(28, 11, 44, .92), rgba(15, 6, 28, .82));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+
+/* Brillo de barrido en los botones principales. */
+.boton--principal { position: relative; overflow: hidden; }
+.boton--principal::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .5) 50%, transparent 68%);
+  transform: translateX(-130%); transition: transform .6s ease;
+}
+.boton--principal:hover:not(:disabled)::after { transform: translateX(130%); }
+
+/* ---------- Portada: reflectores y bolas de bingo flotando ---------- */
+.portada { isolation: isolate; }
+.portada__contenido::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 44%;
+  width: 150vmax; height: 150vmax; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg,
+     rgba(255, 215, 0, .10) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+          mask-image: radial-gradient(circle, #000 0%, transparent 60%);
+  animation: girar 70s linear infinite; pointer-events: none;
+}
+@keyframes girar { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.portada::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(255,255,255,.95) 0 8px, rgba(255,255,255,.22) 9px, transparent 26px),
+    radial-gradient(circle at 88% 18%, rgba(255,214,0,.95) 0 10px, rgba(255,214,0,.22) 11px, transparent 30px),
+    radial-gradient(circle at 78% 68%, rgba(255,107,0,.95) 0 9px, rgba(255,107,0,.22) 10px, transparent 28px),
+    radial-gradient(circle at 18% 74%, rgba(0,200,83,.90) 0 8px, rgba(0,200,83,.20) 9px, transparent 26px),
+    radial-gradient(circle at 50% 12%, rgba(255,255,255,.90) 0 6px, rgba(255,255,255,.18) 7px, transparent 20px),
+    radial-gradient(circle at 92% 46%, rgba(168,85,247,.90) 0 7px, rgba(168,85,247,.18) 8px, transparent 22px);
+  animation: flotar 7s ease-in-out infinite; mix-blend-mode: screen; opacity: .9;
+}
+@keyframes flotar { 50% { transform: translateY(-10px); } }
+
+.portada__emblema { animation: flotar 5s ease-in-out infinite; }
+.portada__nombre {
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 26px rgba(255, 215, 0, .35), 0 16px 36px rgba(0, 0, 0, .7);
+}
+.hero__titulo .brillo { text-shadow: 0 0 18px rgba(255, 215, 0, .5); }
+
+/* ---------- Bola de bingo clasica ---------- */
+.bola {
+  color: #1a1a23; font-weight: 900;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f1f2f5 52%, #c7cad1 100%);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, .45),
+    inset 0 0 0 10px var(--naranja),
+    inset 0 0 0 14px rgba(255, 255, 255, .65),
+    inset 0 -10px 18px rgba(0, 0, 0, .22);
+}
+
+/* ---------- Tarjetas con degradado y halo ---------- */
+.tarjeta, .hero__carton {
+  background: linear-gradient(160deg, var(--tarjeta-alta), var(--tarjeta));
+  border: 1px solid rgba(255, 255, 255, .08);
+  transition: border-color .2s, box-shadow .2s;
+}
+.tarjeta:hover, .hero__carton:hover {
+  border-color: rgba(255, 107, 0, .45);
+  box-shadow: var(--sombra), var(--brillo-naranja);
+}
+.celda { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+/* Brillo superior en las tarjetas de sala. */
+.sala-tarjeta::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .10), transparent 42%);
+  pointer-events: none;
+}
+
+/* Acento de color en el borde superior de los paneles suaves. */
+.panel--suave { position: relative; }
+.panel--suave::after {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--naranja), var(--dorado), transparent);
+  opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada__contenido::before, .portada::after, .portada__emblema { animation: none; }
+}
