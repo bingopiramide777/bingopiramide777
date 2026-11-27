@@ -122,9 +122,17 @@
     }
   }
 
+  function score() {
+    return units.relay * 5 + units.store * 8 + units.uptime * 1 + units.call * 10 + units.reputation * 3;
+  }
   function render() {
-    var box = document.getElementById("mineria-unidades");
-    if (box) box.textContent = "relay " + units.relay + " · store " + units.store + " · uptime " + units.uptime + " · call " + units.call + " · reputation " + units.reputation;
+    function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = String(v); }
+    set("m-relay", units.relay);
+    set("m-uptime", units.uptime);
+    set("m-store", units.store);
+    set("m-score", score());
+    var nodo = document.getElementById("mineria-nodo");
+    if (nodo) nodo.textContent = provider ? "● NODO: Polygon (137) activo" : "● NODO: conecta tu cartera";
   }
 
   window.Mineria = { connectWallet: connectWallet, claim: claim, addUnit: addUnit, units: function () { return units; } };
@@ -133,6 +141,8 @@
     var r = document.getElementById("btn-mineria-reclamar");
     if (b) b.onclick = connectWallet;
     if (r) r.onclick = claim;
+    var d = document.getElementById("btn-mineria-dex");
+    if (d) d.onclick = function () { window.open("https://quickswap.exchange/#/swap", "_blank", "noopener"); };
     render();
   });
 })();

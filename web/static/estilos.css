@@ -1223,3 +1223,21 @@ body {
 .mineria__unidades { color: var(--gris); font-variant-numeric: tabular-nums; }
 .mineria__acciones { display: flex; gap: .8rem; flex-wrap: wrap; margin: .8rem 0; }
 .mineria__estado { color: var(--dorado-claro); min-height: 1.2em; }
+
+
+/* --- Mineria BGP (estilo Whataka) --- */
+.mining-hero { display:flex; align-items:center; gap:.8rem; margin-bottom:.6rem; }
+.mining-hero__bola { font-size:2rem; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); animation: flotar 3.4s ease-in-out infinite; }
+.mining-hero h2 { margin:0; font-size:1.25rem; }
+.badge-live { font-weight:700; font-size:.85rem; color: var(--verde, #2ecc71); margin-top:.15rem; }
+.badge-live.off { color: var(--gris, #9aa0a6); }
+.mineria__intro { color: var(--gris, #cfd3da); }
+.stats-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:.6rem; margin:.8rem 0; }
+.stat-box { background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius: var(--radio, 14px); padding:.7rem .6rem; text-align:center; }
+.stat-box.highlight { border-color: rgba(255,107,0,.5); box-shadow: var(--brillo-naranja, 0 0 0 rgba(0,0,0,0)); }
+.stat-val { display:block; font-size:1.25rem; font-weight:800; font-variant-numeric: tabular-nums; }
+.stat-lbl { display:block; font-size:.72rem; color: var(--gris, #9aa0a6); margin-top:.15rem; }
+.canje-card { margin-top:1.2rem; padding:1rem 1.1rem; border-radius: var(--radio, 14px); background: linear-gradient(160deg, rgba(123,44,191,.25), rgba(20,16,24,.6)); border:1px solid rgba(168,85,247,.35); }
+.canje-card h3 { margin:0 0 .4rem; }
+.canje-pasos { margin:.4rem 0 .8rem; padding-left:1.2rem; color: var(--gris, #cfd3da); font-size:.9rem; line-height:1.5; }
+@media (max-width: 560px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }

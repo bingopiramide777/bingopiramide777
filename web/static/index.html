@@ -464,14 +464,37 @@
 
 
 <section class="mineria" id="mineria" aria-labelledby="mineria-titulo">
-  <h2 id="mineria-titulo">Minería BGP</h2>
-  <p>Acumula unidades y reclama tu token <strong>bingopiramide777</strong> (BGP) en Polygon Amoy. Necesitas algo de POL para el gas del reclamo.</p>
-  <p id="mineria-unidades" class="mineria__unidades"></p>
+  <div class="mining-hero">
+    <div class="mining-hero__bola" aria-hidden="true">🎱</div>
+    <h2 id="mineria-titulo">Minería BGP</h2>
+    <p class="badge-live" id="mineria-nodo">● NODO: conecta tu cartera</p>
+  </div>
+  <p class="mineria__intro">Acumula unidades y reclama tu token <strong>bingopiramide777</strong> (BGP) en Polygon (cadena 137). El contrato paga los BGP de su propio fondo; tú solo pagas el gas del reclamo (POL).</p>
+  <div class="stats-grid">
+    <div class="stat-box"><span class="stat-val" id="m-relay">0</span><span class="stat-lbl">Relay</span></div>
+    <div class="stat-box"><span class="stat-val" id="m-uptime">0</span><span class="stat-lbl">Uptime (min)</span></div>
+    <div class="stat-box"><span class="stat-val" id="m-store">0</span><span class="stat-lbl">Store</span></div>
+    <div class="stat-box highlight"><span class="stat-val" id="m-score">0</span><span class="stat-lbl">Score BGP</span></div>
+  </div>
   <div class="mineria__acciones">
     <button class="boton boton--fantasma" id="btn-mineria-conectar" type="button">Conectar MetaMask</button>
-    <button class="boton boton--principal" id="btn-mineria-reclamar" type="button">Reclamar BGP</button>
+    <button class="boton boton--principal" id="btn-mineria-reclamar" type="button">Firmar y reclamar BGP</button>
   </div>
   <p id="mineria-estado" class="mineria__estado" aria-live="polite"></p>
+
+  <div class="canje-card">
+    <h3>🔄 Cambiar BGP por USDT (escritorio)</h3>
+    <p>El canje lo haces tú en un DEX; la app no toca tus fondos ni cobra nada.</p>
+    <ol class="canje-pasos">
+      <li>Abre QuickSwap en la red Polygon (cadena 137).</li>
+      <li>Conecta la misma cartera (MetaMask).</li>
+      <li>Elige el par BGP ↔ USDT (o BGP ↔ POL).</li>
+      <li>Escribe la cantidad y revisa precio e impacto en el precio.</li>
+      <li>Confirma el cambio en tu cartera.</li>
+    </ol>
+    <button class="boton boton--brillo" id="btn-mineria-dex" type="button">Abrir QuickSwap</button>
+    <p class="ayuda">En el móvil, abre esta web dentro de MetaMask y usa el botón «Cambiar» de la propia cartera.</p>
+  </div>
 </section>
 </main>
 
