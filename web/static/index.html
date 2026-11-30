@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es" id="html-raiz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f13">
+<title>Bingo Pirámide 777 — Bingo en línea</title>
+<meta name="description" content="Bingo Pirámide 777 — sala de bingo de 75 bolas. Compra tu cartón, sigue las bolas y canta bingo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+<link rel="icon" href="/emblema.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/emblema.svg">
+</head>
+<body>
+
+<!-- ===== Portada: puente sobre el lago de Maracaibo + emblema + acceso ===== -->
+<section class="portada" id="portada">
+  <div class="portada__contenido">
+    <img class="portada__emblema" src="/emblema.svg" alt="Emblema de Bingo Pirámide 777" width="132" height="132">
+    <h1 class="portada__nombre">BINGO<b>PIRÁMIDE</b><em>777</em></h1>
+    <p class="portada__slogan" data-i18n="app.eslogan">Somos la pepa del queso</p>
+
+    <!-- Acceso tipo app: dos botones grandes, cómodos para el pulgar -->
+    <div class="portada__acceso" id="portada-acceso">
+      <button class="boton boton--principal boton--alto" id="portada-entrar" data-i18n="sesion.iniciar">Iniciar sesión</button>
+      <button class="boton boton--fantasma boton--alto" id="portada-crear" data-i18n="sesion.crear">Crear cuenta</button>
+    </div>
+
+    <!-- Si ya hay sesión, en su lugar se ofrece entrar a jugar -->
+    <div class="portada__acceso" id="portada-jugar" hidden>
+      <button class="boton boton--brillo boton--alto" id="portada-seguir" data-i18n="sesion.seguir">Entrar a jugar</button>
+    </div>
+
+    <p class="portada__nota" id="portada-nota"></p>
+  </div>
+
+  <p class="portada__credito" data-i18n="app.credito_portada">Puente sobre el lago de Maracaibo</p>
+</section>
+
+<!-- Escaparate de los últimos que cantaron bingo: prueba social en vivo -->
+<section class="ganadores" id="portada-ganadores" hidden aria-live="polite">
+  <h2 class="ganadores__titulo"><span class="ganadores__punto" aria-hidden="true"></span><span data-i18n="ganadores.titulo">Últimos ganadores</span></h2>
+  <ul class="ganadores__lista" id="lista-ganadores"></ul>
+</section>
+
+<header class="cabecera">
+  <a class="marca" href="/">
+    <img class="marca__icono" src="/emblema.svg" alt="" width="34" height="34">
+    <span class="marca__texto">Bingo<b>Pirámide</b><em>777</em></span>
+  </a>
+  <div class="cabecera__menu">
+    <nav class="nav">
+      <a href="#jugar" data-i18n="nav.jugar">Jugar</a>
+      <a href="#torneos" data-i18n="nav.torneos">Torneos</a>
+      <a href="#estadisticas" data-i18n="nav.estadisticas">Estadísticas</a>
+      <a href="#como" data-i18n="nav.como">Cómo se juega</a>
+      <a href="#premios" data-i18n="nav.premios">Premios</a>
+      <a href="#retirar" data-i18n="nav.retirar">Retirar</a>
+      <a href="#billetera" data-i18n="nav.billetera">Billetera</a>
+    </nav>
+    <div class="pais-selector" id="pais-selector" title="País y moneda"></div>
+    <div class="idioma-selector" id="idioma-selector" title="Idioma"></div>
+    <button class="boton boton--fantasma cabecera__billetera" id="boton-billetera" type="button"
+            data-i18n="nav.billetera" data-i18n-title="billetera.titulo">Billetera</button>
+  </div>
+  <div class="sesion" id="sesion"></div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="hero__texto">
+      <p class="etiqueta" data-i18n="hero.etiqueta">Bingo de 75 bolas</p>
+      <h2 class="hero__titulo"><span data-i18n="hero.titulo">Tu cartón, tus números,</span><br><span class="brillo" id="hero-titulo2"></span></h2>
+      <p class="entrada" data-i18n="hero.entrada">Compra un cartón, sigue las bolas y canta bingo cuando completes la línea. El bote se reparte al ganador en el momento.</p>
+      <div class="acciones">
+        <a class="boton boton--principal" href="#jugar" data-i18n="hero.jugar_ahora">Jugar ahora</a>
+        <a class="boton boton--fantasma" href="#como" data-i18n="hero.como">Cómo se juega</a>
+      </div>
+      <ul class="datos">
+        <li><strong>75</strong><span data-i18n="hero.dato1">bolas por partida</span></li>
+        <li><strong>80 %</strong><span data-i18n="hero.dato2">del bote al ganador</span></li>
+        <li><strong>5×5</strong><span data-i18n="hero.dato3">cartón con centro libre</span></li>
+      </ul>
+    </div>
+    <div class="hero__carton" aria-hidden="true">
+      <div class="letras"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+      <div class="rejilla" id="carton-demo"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="jugar">
+    <div class="panel__cabecera">
+      <h2 data-i18n="mesa.titulo">La mesa</h2>
+      <div class="pastilla" id="estado-partida" data-i18n="mesa.cargando">Cargando…</div>
+      <span class="cuenta-atras" id="cuenta-atras" hidden data-i18n="mesa.empieza_en">Empieza en —</span>
+    </div>
+
+    <div class="salas" id="lista-salas">
+      <p class="vacio" data-i18n="mesa.cargando_salas">Cargando salas…</p>
+    </div>
+
+    <div class="ganadores-partida" id="anuncio-ganadores" hidden aria-live="assertive"></div>
+
+    <div id="evento-info"></div>
+
+    <h3 class="mesa__nombre" id="nombre-sala-actual"></h3>
+
+    <p class="aviso-carton-lleno" id="aviso-carton-lleno" hidden data-i18n="salas.trabajo_carton_lleno">Cartón lleno: hay que completar los 25 números</p>
+
+    <div class="mesa">
+      <div class="mesa__izq">
+        <div class="bombo">
+          <p class="bombo__etiqueta" data-i18n="mesa.ultima_bola">Última bola</p>
+          <div class="bola" id="ultima-bola">—</div>
+          <p class="bombo__pie" id="contador-bolas"></p>
+          <div class="bolas-sacadas" id="bolas-sacadas"></div>
+          <button class="boton boton--principal boton--ancho boton--alto" id="btn-bola" disabled data-i18n="mesa.sacar_bola">
+            Sacar bola
+          </button>
+        </div>
+
+        <div class="tarjeta">
+          <div class="tarjeta__cabecera">
+            <h3 data-i18n="mesa.a_cuanto">A cuánto están</h3>
+            <span class="pastilla pastilla--suave" data-i18n="mesa.en_vivo">En vivo</span>
+          </div>
+          <div class="oponentes" id="oponentes">
+            <p class="vacio" data-i18n="mesa.sin_jugadores">Todavía no hay jugadores.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mesa__der">
+        <div class="tarjeta">
+          <div class="tarjeta__cabecera">
+            <h3 data-i18n="mesa.tu_carton">Tu cartón</h3>
+            <span class="pastilla pastilla--suave" id="precio-carton">—</span>
+          </div>
+          <div class="letras letras--pequenas"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+          <div class="rejilla" id="carton-jugador">
+            <p class="vacio" data-i18n="mesa.sin_carton">Todavía no tienes cartón.</p>
+          </div>
+          <label class="automarcar">
+            <input type="checkbox" id="automarcar"> <span data-i18n="mesa.automarcar">Automarcar las bolas que salgan</span>
+          </label>
+          <div class="acciones acciones--pegadas">
+            <label class="pastilla pastilla--suave" style="display:inline-flex;align-items:center;gap:.4rem">
+              <span data-i18n="mesa.cartones">Cartones</span>
+              <select id="cuantos-cartones" style="background:transparent;border:0;color:inherit;font:inherit">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+            <button class="boton boton--principal boton--alto" id="btn-carton" data-i18n="mesa.comprar_carton">Comprar cartón</button>
+            <button class="boton boton--brillo boton--alto" id="btn-bingo" disabled data-i18n="mesa.cantar_bingo">Cantar BINGO</button>
+          </div>
+        </div>
+
+        <div class="tarjeta tarjeta--saldo">
+          <div>
+            <p class="tarjeta__etiqueta" data-i18n="mesa.tu_saldo">Tu saldo</p>
+            <p class="saldo" id="saldo">$ 0,00</p>
+          </div>
+          <div class="recarga">
+            <button class="boton boton--principal boton--alto" id="btn-recargar" data-i18n="mesa.recargar">Depositar</button>
+            <button class="boton boton--fantasma boton--alto" id="btn-ir-retirar" data-i18n="mesa.retirar">Retirar</button>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3 data-i18n="mesa.movimientos">Movimientos</h3>
+          <ul class="historial" id="historial"><li class="vacio" data-i18n="mesa.sin_movimientos">Sin movimientos.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="mis-salas">
+    <div class="panel__cabecera">
+      <h2 data-i18n="salas.tus_salas">Tus salas</h2>
+      <div class="pastilla" id="ganancias-pastilla">—</div>
+    </div>
+    <p class="entrada" id="salas-entrada"></p>
+
+    <form class="formulario formulario--linea" id="form-sala">
+      <label><span data-i18n="salas.nombre">Nombre de la sala</span>
+        <input type="text" name="nombre" maxlength="30" data-i18n-ph="salas.nombre_ph" placeholder="La de mi barrio" required>
+      </label>
+      <label><span data-i18n="salas.modo">Modo de juego</span>
+        <select name="modo" id="select-modo">
+          <option value="normal" data-i18n="modo.normal_largo">Normal (línea, columna o diagonal)</option>
+          <option value="carton_lleno" data-i18n="modo.carton_lleno_largo">Cartón lleno (los 25 números)</option>
+          <option value="competencia" data-i18n="modo.competencia_largo">Competencia (también 4 esquinas)</option>
+        </select>
+      </label>
+      <label><span id="etiqueta-precio" data-i18n="salas.precio">Precio del cartón ({moneda})</span>
+        <input type="text" name="precio" inputmode="decimal" placeholder="$ 10,00" required data-moneda-placeholder>
+      </label>
+      <label><span data-i18n="salas.quien_entra">¿Quién puede entrar?</span>
+        <select name="publica">
+          <option value="si" data-i18n="salas.publica">Pública (cualquiera)</option>
+          <option value="no" data-i18n="salas.privada">Privada (solo con el enlace)</option>
+        </select>
+      </label>
+      <label><span data-i18n="salas.premios">Premios de la sala</span>
+        <select name="puestos" id="select-puestos">
+          <option value="1" data-i18n="salas.premio_unico">Un solo premio (el ganador se lleva todo)</option>
+          <option value="3" data-i18n="salas.premio_tres">Tres premios (1º, 2º y 3º)</option>
+        </select>
+      </label>
+      <div id="premios-tres" hidden>
+        <p class="ayuda" data-i18n="salas.premios_ayuda">Reparto del 70 % del bote entre los tres puestos. El resto es para el anfitrión y la casa.</p>
+        <div class="fila-campos">
+          <label class="campo"><span data-i18n="puesto.1">Primer lugar</span>
+            <input type="number" name="pct_1" min="0" max="70" step="1" value="50" inputmode="numeric">
+          </label>
+          <label class="campo"><span data-i18n="puesto.2">Segundo lugar</span>
+            <input type="number" name="pct_2" min="0" max="70" step="1" value="15" inputmode="numeric">
+          </label>
+          <label class="campo"><span data-i18n="puesto.3">Tercer lugar</span>
+            <input type="number" name="pct_3" min="0" max="70" step="1" value="5" inputmode="numeric">
+          </label>
+        </div>
+      </div>
+      <button class="boton boton--brillo boton--alto" type="submit" data-i18n="salas.crear">Crear mi sala</button>
+    </form>
+
+    <div id="tabla-mis-salas"></div>
+  </section>
+
+  <section class="panel panel--suave" id="invitacion">
+    <div class="panel__cabecera">
+      <h2 data-i18n="invitacion.titulo">Tarjeta de invitación</h2>
+      <div class="pastilla" id="invitacion-pastilla">—</div>
+    </div>
+    <p class="entrada" data-i18n="invitacion.entrada">Comparte tu tarjeta con quien quieras. Con tu código entra gente nueva a la sala de trabajo y tú ganas una comisión por cada partida que jueguen.</p>
+    <div class="tarjeta-invitacion" id="tarjeta-invitacion">
+      <div class="tarjeta-invitacion__marca">
+        <span class="tarjeta-invitacion__app">BINGO<b>PIRÁMIDE</b><em>777</em></span>
+        <span class="tarjeta-invitacion__etiqueta" data-i18n="invitacion.marca">Gana dinero desde casa</span>
+      </div>
+      <p class="tarjeta-invitacion__sala" id="invitacion-sala-nombre">—</p>
+      <div class="tarjeta-invitacion__datos">
+        <div class="ficha-cobro__dato">
+          <span class="ficha-cobro__etiqueta" data-i18n="invitacion.tu_codigo">Tu código de invitación</span>
+          <strong id="invitacion-codigo">—</strong>
+          <button class="boton boton--fantasma boton--mini" id="btn-copiar-invitacion" data-i18n="invitacion.copiar">Copiar</button>
+        </div>
+        <div class="ficha-cobro__dato">
+          <span class="ficha-cobro__etiqueta" data-i18n="invitacion.tu_enlace">Tu enlace de registro</span>
+          <strong id="invitacion-enlace" class="invitacion-enlace">—</strong>
+          <button class="boton boton--fantasma boton--mini" id="btn-copiar-enlace-invitacion" data-i18n="invitacion.copiar_enlace">Copiar enlace</button>
+        </div>
+      </div>
+      <p class="tarjeta-invitacion__pie" id="invitacion-pie"></p>
+    </div>
+  </section>
+
+  <div class="dialogo" id="dialogo-trabajo" hidden>
+    <div class="dialogo__caja" role="dialog" aria-modal="true">
+      <button class="dialogo__cerrar" id="trabajo-cerrar" aria-label="Cerrar">×</button>
+      <h2 data-i18n="salas.trabajo_titulo">Tu sala de trabajo</h2>
+      <p class="ayuda" data-i18n="salas.trabajo_ayuda"></p>
+      <form id="form-trabajo">
+        <input type="hidden" name="sala">
+        <label><span data-i18n="salas.modo">Modo de juego</span>
+          <select name="tipo_juego" id="trabajo-modo">
+            <option value="normal" data-i18n="modo.normal_largo">Normal (línea, columna o diagonal)</option>
+            <option value="carton_lleno" data-i18n="modo.carton_lleno_largo">Cartón lleno (los 25 números)</option>
+            <option value="competencia" data-i18n="modo.competencia_largo">Competencia (también 4 esquinas)</option>
+          </select>
+        </label>
+        <label><span data-i18n="salas.precio">Precio del cartón ({moneda})</span>
+          <input type="text" name="precio" inputmode="decimal" placeholder="$ 10,00" data-moneda-placeholder required>
+        </label>
+        <button class="boton boton--principal boton--alto" type="submit" data-i18n="salas.trabajo_guardar">Guardar juego y precio</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="panel panel--suave" id="referidos">
+    <div class="panel__cabecera">
+      <h2 data-i18n="referidos.titulo">Invita y gana</h2>
+      <div class="pastilla" id="referidos-pastilla">—</div>
+    </div>
+    <p class="entrada" data-i18n="referidos.entrada">Pasa tu código de amigo a quien quieras. Cuando esa persona se registre con él y gane un bingo, tú cobras una comisión.</p>
+    <div class="ficha-cobro">
+      <div class="ficha-cobro__dato">
+        <span class="ficha-cobro__etiqueta" data-i18n="referidos.tu_codigo">Tu código de amigo</span>
+        <strong id="referidos-codigo">—</strong>
+        <button class="boton boton--fantasma boton--mini" id="btn-copiar-codigo" data-i18n="referidos.copiar">Copiar</button>
+      </div>
+      <p class="ayuda" id="referidos-pie"></p>
+    </div>
+    <div id="tabla-referidos"></div>
+  </section>
+
+  <section class="panel panel--suave" id="retirar">
+    <h2 data-i18n="retirar.titulo">Retirar tu dinero</h2>
+    <p class="entrada" data-i18n="retirar.entrada">Pide un retiro y lo revisamos. Si se rechaza, el dinero vuelve a tu saldo.</p>
+
+    <div class="tarjeta">
+      <div class="fila-campos">
+        <label class="campo"><span id="etiqueta-retiro-importe" data-i18n="retirar.importe">Importe ({moneda})</span>
+          <input type="text" id="retiro-importe" inputmode="decimal" placeholder="100,00">
+        </label>
+        <label class="campo"><span data-i18n="retirar.metodo">Método</span>
+          <select id="retiro-metodo"></select>
+        </label>
+      </div>
+      <label class="campo"><span data-i18n="retirar.datos">Datos para el pago</span>
+        <input type="text" id="retiro-detalles" data-i18n-ph="retirar.datos_ph" placeholder="Tu correo de PayPal o tu billetera USDT">
+      </label>
+      <p class="ayuda" id="retiro-ayuda">—</p>
+      <button class="boton boton--principal boton--alto" id="btn-retirar" data-i18n="retirar.pedir">Pedir retiro</button>
+    </div>
+
+    <h3 class="subtitulo" data-i18n="retirar.tus_retiros">Tus retiros</h3>
+    <ul class="lista-retiros" id="lista-retiros"><li class="vacio" data-i18n="retirar.sin_retiros">Todavía no has pedido ningún retiro.</li></ul>
+  </section>
+
+  <section class="panel panel--suave" id="billetera">
+    <h2 data-i18n="billetera.titulo">Tu billetera de cripto</h2>
+    <p class="entrada" data-i18n="billetera.entrada">Conecta tu billetera y firma un mensaje. Así queda atada a tu cuenta y nadie puede usar tu dirección. Firmar no cuesta gas ni mueve dinero.</p>
+
+    <div class="tarjeta">
+      <p class="ayuda" id="billetera-estado">—</p>
+      <div id="billetera-entrar" hidden>
+        <button class="boton boton--principal boton--alto boton--ancho" id="btn-billetera-entrar" data-i18n="billetera.entrar">Entrar para vincular</button>
+      </div>
+      <div id="billetera-vinculada" hidden>
+        <button class="boton boton--fantasma boton--alto boton--ancho" id="btn-billetera-borrar" data-i18n="billetera.desvincular">Desvincular</button>
+      </div>
+
+      <div id="billetera-form">
+        <button class="boton boton--principal boton--alto boton--ancho" id="btn-billetera-desafio" data-i18n="billetera.vincular">Vincular mi billetera</button>
+
+        <!-- Guía paso a paso, justo debajo del botón, para que nadie se pierda
+             con las ventanas de la billetera. -->
+        <div class="guia-billetera" id="billetera-guia">
+          <h3 data-i18n="billetera.como_titulo">Cómo vincular tu billetera, paso a paso</h3>
+          <ol>
+            <li data-i18n="billetera.como_1">Pulsa «Vincular mi billetera». No tienes que escribir ni copiar nada: la web hace todo sola.</li>
+            <li data-i18n="billetera.como_2">Se abrirá tu billetera (MetaMask, Trust, Coinbase…). Pulsa «Conectar» para autorizar a Bingo Pirámide 777.</li>
+            <li data-i18n="billetera.como_3">Después te pedirá firmar un mensaje. Pulsa «Firmar». Es gratis: no cuesta gas ni mueve dinero.</li>
+            <li data-i18n="billetera.como_4">Listo: tu billetera queda atada a tu cuenta y podrás recibir tus premios.</li>
+          </ol>
+          <ul class="guia-billetera__notas">
+            <li data-i18n="billetera.como_nota_seg">Nunca te pediremos tu frase secreta (las 12 palabras) ni tu contraseña. Firmar un mensaje no da permiso para sacar fondos.</li>
+            <li data-i18n="billetera.como_nota_varias">Si tienes varias billeteras instaladas, primero elige con cuál quieres vincular.</li>
+            <li data-i18n="billetera.como_nota_movil">¿En el teléfono? Abre la web dentro de la app de tu billetera (botón «Abrir en MetaMask») para que se conecte sola.</li>
+          </ul>
+
+          <!-- Enlace al vídeo del paso a paso. Se muestra solo si hay uno puesto:
+               se cambia desde el panel o pidiéndoselo a Glenis IA. -->
+          <div class="guia-billetera__enlace" id="billetera-video-enlace" hidden>
+            <span class="guia-billetera__enlace-titulo" data-i18n="billetera.video_enlace">Cómo vincular billetera MetaMask</span>
+            <div class="guia-billetera__enlace-fila">
+              <a class="guia-billetera__enlace-url" id="billetera-video-url"
+                 href="#" target="_blank" rel="noopener noreferrer"></a>
+              <button class="boton boton--fantasma boton--mini" id="btn-copiar-enlace-billetera"
+                      type="button" data-i18n="billetera.copiar_enlace">Copiar enlace</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Con varias billeteras instaladas, cada una se anuncia por su cuenta
+             (estándar EIP-6963) y aquí el jugador elige con cuál firma. -->
+        <div id="billetera-elegir" hidden>
+          <p class="ayuda" data-i18n="billetera.elegir">Elige tu billetera:</p>
+          <div class="acciones acciones--pegadas" id="billetera-opciones"></div>
+        </div>
+
+        <!-- En el teléfono la billetera no vive en el navegador: hay que abrir la
+             app dentro de la propia billetera (MetaMask/Phantom) para que se
+             inyecte y la vinculación sea de un toque. -->
+        <div id="billetera-abrir" hidden>
+          <p class="ayuda" data-i18n="billetera.movil_ayuda">Estás en el teléfono y no hay billetera dentro del navegador. Pulsa un botón para abrir la app dentro de tu billetera: se conectará sola, sin copiar nada.</p>
+          <div class="acciones acciones--pegadas">
+            <a class="boton boton--brillo" id="btn-abrir-metamask" href="#" data-i18n="billetera.abrir_metamask">Abrir en MetaMask</a>
+            <a class="boton boton--brillo" id="btn-abrir-phantom" href="#" data-i18n="billetera.abrir_phantom">Abrir en Phantom</a>
+          </div>
+        </div>
+
+        <div id="billetera-paso2" hidden>
+          <p class="ayuda" id="billetera-instrucciones" data-i18n="billetera.instrucciones">Firma este mensaje con tu billetera (MetaMask, Phantom, Trust…). Copia el mensaje en tu billetera, firma y pega aquí la dirección y la firma.</p>
+
+          <!-- Camino directo: si hay billetera en el navegador, solo se pulsa
+               este botón y la billetera firma sola (sin copiar ni pegar nada). -->
+          <button class="boton boton--principal boton--alto boton--ancho" id="btn-billetera-firmar" data-i18n="billetera.firmar_con" hidden>Firmar con mi billetera</button>
+
+          <!-- Camino a mano: solo se muestra cuando NO hay billetera dentro del
+               navegador (por ejemplo, en un ordenador sin extensión). -->
+          <div id="billetera-manual" hidden>
+            <label class="campo"><span data-i18n="billetera.mensaje">Mensaje para firmar</span>
+              <textarea id="billetera-mensaje" rows="6" readonly></textarea>
+            </label>
+            <div class="fila-campos">
+              <label class="campo"><span data-i18n="billetera.direccion">Dirección de tu billetera</span>
+                <input type="text" id="billetera-direccion" placeholder="0x… o tu dirección de Solana" spellcheck="false">
+              </label>
+              <label class="campo"><span data-i18n="billetera.firma">Firma</span>
+                <input type="text" id="billetera-firma" placeholder="0x…" spellcheck="false">
+              </label>
+            </div>
+            <div class="acciones acciones--pegadas">
+              <button class="boton boton--fantasma" id="btn-billetera-copiar" data-i18n="billetera.copiar">Copiar mensaje</button>
+              <button class="boton boton--brillo" id="btn-billetera-enviar" data-i18n="billetera.confirmar">Confirmar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel--suave" id="torneos">
+    <div class="panel__cabecera">
+      <h2 data-i18n="torneo.titulo">Torneo del día</h2>
+      <div class="pastilla" id="torneo-pastilla">—</div>
+    </div>
+    <p class="entrada" data-i18n="torneo.entrada">El torneo reparte el bote entre el 1º, el 2º y el 3º que canten bingo. Entra cuando quieras: mientras haya plazas libres, puedes comprar tu cartón.</p>
+    <div id="torneo-info"><p class="vacio" data-i18n="torneo.cargando">Cargando el torneo…</p></div>
+  </section>
+
+  <section class="panel" id="estadisticas">
+    <div class="panel__cabecera">
+      <h2 data-i18n="stats.titulo">Tus estadísticas</h2>
+      <div class="pastilla" id="estadisticas-pastilla">—</div>
+    </div>
+    <p class="entrada" data-i18n="stats.entrada">Tu historial de juego: cartones, partidas, premios y lo que llevas ganado. Aquí también ves el ranking de la casa.</p>
+    <div class="rejilla-stats" id="mis-stats">
+      <p class="vacio" data-i18n="stats.entra_ver">Entra para ver tus números.</p>
+    </div>
+    <h3 class="subtitulo" data-i18n="stats.ranking">Ranking de ganadores</h3>
+    <div id="tabla-ranking"><p class="vacio" data-i18n="stats.sin_ganadores">Todavía no hay ganadores.</p></div>
+  </section>
+
+  <section class="panel" id="como">
+    <h2 data-i18n="como.titulo">Cómo se juega</h2>
+    <div class="pasos">
+      <article><span class="numero">1</span><h3 data-i18n="como.p1_t">Entra</h3><p data-i18n="como.p1_d">Crea tu cuenta con correo y contraseña. Sin redes sociales de por medio.</p></article>
+      <article><span class="numero">2</span><h3 data-i18n="como.p2_t">Recarga</h3><p id="como-p2">Añade saldo a tu monedero.</p></article>
+      <article><span class="numero">3</span><h3 data-i18n="como.p3_t">Compra tu cartón</h3><p data-i18n="como.p3_d">Un cartón de 5×5 con el centro libre. Cada número vive en su columna.</p></article>
+      <article><span class="numero">4</span><h3 data-i18n="como.p4_t">Canta bingo</h3><p data-i18n="como.p4_d">Completa la línea y canta. La mesa comprueba tus números contra las bolas.</p></article>
+    </div>
+  </section>
+
+  <section class="panel panel--suave" id="premios">
+    <h2 data-i18n="premios.titulo">Premios y reglas</h2>
+    <div class="rejilla-info">
+      <div><h3 data-i18n="premios.bote_t">El bote</h3><p data-i18n="premios.bote_d">Todo lo recaudado con los cartones de la partida. El 80 % va al ganador y el 20 % queda para la casa.</p></div>
+      <div><h3 data-i18n="premios.bolas_t">Las bolas</h3><p data-i18n="premios.bolas_d">75 bolas, del 1 al 75. La columna B lleva del 1 al 15, la I del 16 al 30, la N del 31 al 45, la G del 46 al 60 y la O del 61 al 75.</p></div>
+      <div><h3 data-i18n="premios.centro_t">El centro libre</h3><p data-i18n="premios.centro_d">El centro del cartón nace marcado: cuenta como número bueno para cualquier línea o patrón.</p></div>
+      <div><h3 data-i18n="premios.cantadas_t">Sin cantadas falsas</h3><p data-i18n="premios.cantadas_d">Si cantas bingo sin tener la línea completa, la mesa lo rechaza. El premio solo se paga si los números están de verdad.</p></div>
+    </div>
+  </section>
+
+
+<section class="mineria" id="mineria" aria-labelledby="mineria-titulo">
+  <div class="mining-hero">
+    <div class="mining-hero__bola" aria-hidden="true">🎱</div>
+    <h2 id="mineria-titulo">Minería BGP</h2>
+    <p class="badge-live" id="mineria-nodo">● NODO: conecta tu cartera</p>
+  </div>
+  <p class="mineria__intro">Acumula unidades y reclama tu token <strong>bingopiramide777</strong> (BGP) en Polygon (cadena 137). El contrato paga los BGP de su propio fondo; tú solo pagas el gas del reclamo (POL).</p>
+  <div class="stats-grid">
+    <div class="stat-box"><span class="stat-val" id="m-relay">0</span><span class="stat-lbl">Relay</span></div>
+    <div class="stat-box"><span class="stat-val" id="m-uptime">0</span><span class="stat-lbl">Uptime (min)</span></div>
+    <div class="stat-box"><span class="stat-val" id="m-store">0</span><span class="stat-lbl">Store</span></div>
+    <div class="stat-box highlight"><span class="stat-val" id="m-score">0</span><span class="stat-lbl">Score BGP</span></div>
+  </div>
+  <div class="mineria__acciones">
+    <button class="boton boton--fantasma" id="btn-mineria-conectar" type="button">Conectar MetaMask</button>
+    <button class="boton boton--principal" id="btn-mineria-reclamar" type="button">Firmar y reclamar BGP</button>
+  </div>
+  <p id="mineria-estado" class="mineria__estado" aria-live="polite"></p>
+
+  <div class="canje-card">
+    <h3>🔄 Cambiar BGP por USDT (escritorio)</h3>
+    <p>El canje lo haces tú en un DEX; la app no toca tus fondos ni cobra nada.</p>
+    <ol class="canje-pasos">
+      <li>Abre QuickSwap en la red Polygon (cadena 137).</li>
+      <li>Conecta la misma cartera (MetaMask).</li>
+      <li>Elige el par BGP ↔ USDT (o BGP ↔ POL).</li>
+      <li>Escribe la cantidad y revisa precio e impacto en el precio.</li>
+      <li>Confirma el cambio en tu cartera.</li>
+    </ol>
+    <button class="boton boton--brillo" id="btn-mineria-dex" type="button">Abrir QuickSwap</button>
+    <p class="ayuda">En el móvil, abre esta web dentro de MetaMask y usa el botón «Cambiar» de la propia cartera.</p>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <p><strong>Bingo Pirámide 777</strong> — <span data-i18n="app.eslogan">Somos la pepa del queso</span>.</p>
+  <p class="aviso" data-i18n="pie.aviso">Juega con responsabilidad. Prohibido para menores de edad. Este sitio no está afiliado a ninguna otra plataforma de juego.</p>
+</footer>
+
+<div class="dialogo" id="dialogo" hidden>
+  <div class="dialogo__caja" role="dialog" aria-modal="true">
+    <button class="dialogo__cerrar" id="dialogo-cerrar" aria-label="Cerrar">×</button>
+    <div id="dialogo-contenido"></div>
+  </div>
+</div>
+
+<div class="brindis" id="brindis" hidden></div>
+
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+  <script src="/mineria.js" defer></script>
+</body>
+</html>
