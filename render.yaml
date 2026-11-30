@@ -10,6 +10,10 @@ services:
         value: bingopiramide777@gmail.com
       - key: BINGO_ADMIN_CLAVE
         sync: false
+      - key: BINGO_ADMIN_EMAIL2
+        value: eliecerdepablos@gmail.com
+      - key: BINGO_ADMIN_CLAVE2
+        sync: false
       - key: GMAIL_USER
         value: bingopiramide777@gmail.com
       - key: GMAIL_APP_PASSWORD

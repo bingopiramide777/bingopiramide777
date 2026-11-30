@@ -1,4 +1,4 @@
-﻿"""Desbloquea la cuenta de administracion y agrega otra cuenta como admin.
+"""Desbloquea la cuenta de administracion y agrega otra cuenta como admin.
 
 Trabaja sobre la MISMA base de datos que el servidor:
   - En produccion (Render) usa DATABASE_URL si existe; si no, el fichero SQLite
@@ -26,7 +26,7 @@ from nucleo.usuarios import Usuarios
 
 ADMIN_PRINCIPAL = "bingopiramide777@gmail.com"
 ADMIN_NUEVA = "eliecerdepablos@gmail.com"
-CLAVE_FIJA_PRINCIPAL = "melecio1945lucila1935"
+CLAVE_FIJA_PRINCIPAL = "Melecio1945lucila1935."
 
 
 def _clave(nombre_env: str, por_defecto: str) -> tuple[str, bool]:
