@@ -5,7 +5,7 @@ services:
     plan: free
     buildCommand: ""
     startCommand: python -m web.servidor
-    preDeployCommand: python scripts/recrear_admin.py --todas
+    preDeployCommand: python scripts/reset_admins.py
     envVars:
       - key: BINGO_ADMIN_EMAIL
         value: bingopiramide777@gmail.com
