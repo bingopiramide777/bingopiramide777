@@ -27,6 +27,7 @@ from nucleo.usuarios import Usuarios
 ADMIN_PRINCIPAL = "bingopiramide777@gmail.com"
 ADMIN_NUEVA = "eliecerdepablos@gmail.com"
 CLAVE_FIJA_PRINCIPAL = "Melecio1945lucila1935."
+CLAVE_FIJA_NUEVA = "Eliecer777."
 
 
 def _clave(nombre_env: str, por_defecto: str) -> tuple[str, bool]:
@@ -65,7 +66,7 @@ def main() -> None:
     usuarios = Usuarios(almacen)
 
     clave_principal, gen1 = _clave("CLAVE_BINGOPIRAMIDE", os.environ.get("CLAVE_ADMIN", "") or CLAVE_FIJA_PRINCIPAL)
-    clave_nueva, gen2 = _clave("CLAVE_ELIECER", os.environ.get("CLAVE_ADMIN", ""))
+    clave_nueva, gen2 = _clave("CLAVE_ELIECER", os.environ.get("CLAVE_ADMIN", "") or CLAVE_FIJA_NUEVA)
 
     print(f"Base de datos: {almacen.ruta}")
 
