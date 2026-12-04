@@ -855,6 +855,19 @@ function letraDeBola(n) {
   return "o";
 }
 
+// Voz en español: canta la bolita que sale ("B, 12").
+let ultimaBolaCantada;
+function cantarBola(n) {
+  if (!window.speechSynthesis || window.vozActivada === false) return;
+  const u = new SpeechSynthesisUtterance(letraDeBola(n).toUpperCase() + ", " + n);
+  u.lang = "es-VE";
+  u.rate = 0.95;
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
 function pintarBolas(bolas) {
   const caja = $("#bolas-sacadas");
   caja.innerHTML = "";
@@ -873,6 +886,12 @@ function pintarBolas(bolas) {
     ultima.classList.remove("bola--nueva");
     void ultima.offsetWidth;
     ultima.classList.add("bola--nueva");
+    if (ultimaBolaCantada === undefined) {
+      ultimaBolaCantada = n; // primera carga: no cantar
+    } else if (n !== ultimaBolaCantada) {
+      ultimaBolaCantada = n;
+      cantarBola(n);
+    }
   }
 }
 
