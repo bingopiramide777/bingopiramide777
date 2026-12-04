@@ -39,8 +39,8 @@
   --radio: 16px;
 
   /* Tokens del Design System (bingopiramide777-2) */
-  --table-emerald: #109B6B;
-  --table-lime: #8BE038;
+  --table-emerald: #7C3AED;
+  --table-lime: #C026D3;
   --jackpot-gold: #FFC107;
   --dauber-crimson: #E11D48;
   --bingo-coral: #F97316;
@@ -66,7 +66,7 @@ body {
   font-family: "Truculenta", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--texto);
   background:
-    radial-gradient(1100px 600px at 80% -10%, rgba(16, 155, 107, .14), transparent 60%),
+    radial-gradient(1100px 600px at 80% -10%, rgba(124, 58, 237, .16), transparent 60%),
     radial-gradient(900px 500px at 10% 10%, rgba(11, 72, 209, .10), transparent 62%),
     linear-gradient(180deg, #F9F9FF 0%, #E7EEFF 100%);
   background-attachment: fixed;
