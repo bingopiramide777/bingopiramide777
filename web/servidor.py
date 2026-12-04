@@ -850,7 +850,7 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/debug/activar-admin":
             try:
                 self.juego.almacen._con.execute(
-                    "UPDATE usuarios SET activo = 1 WHERE correo = ?",
+                    "UPDATE usuarios SET activo = 1, rol = 'admin' WHERE correo = ?",
                     ("bingopiramide777@gmail.com",),
                 )
                 cur = self.juego.almacen._con.execute(
