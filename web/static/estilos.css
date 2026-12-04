@@ -1,42 +1,46 @@
-/* Bingo Pirámide 777 — estilos propios. Paleta premium en modo oscuro:
-   naranja de energía, dorado del 777, púrpura de la pirámide y verde de victoria. */
+/* Bingo Pirámide 777 — Design System "Tactile Arcade & Festive Modern":
+   mesa esmeralda-lima, banner azul real, daubers carmesí, cartones marfil y tipografía Ranchers + Truculenta. */
 
 :root {
-  /* Colores de marca */
-  --naranja: #ff6b00;
-  --naranja-oscuro: #cc5500;
-  --dorado: #ffd700;
-  --dorado-claro: #ffe566;
-  --dorado-oscuro: #b8860b;
-  --purpura: #7b2cbf;
-  --purpura-oscuro: #5a1f8c;
-  --verde: #00c853;
-  --verde-oscuro: #009e42;
-  --rojo: #ff4757;
+  /* Colores de marca (Design System) */
+  --azul-primario: #0033A0;
+  --azul-banner: #0B48D1;
+  --naranja: #F97316;
+  --naranja-oscuro: #EA580C;
+  --dorado: #FFC107;
+  --dorado-claro: #FFD54F;
+  --dorado-oscuro: #D99B00;
+  --purpura: #7E22CE;
+  --purpura-oscuro: #4C1D95;
+  --verde: #16A34A;
+  --verde-oscuro: #006E2D;
+  --rojo: #E11D48;
 
-  /* Superficies */
-  --fondo: #0f0f13;
-  --tarjeta: #1a1a23;
-  --tarjeta-alta: #232330;
-  --borde: #2a2a35;
+  /* Superficies (Light Mode de alta visibilidad) */
+  --fondo: #F9F9FF;
+  --tarjeta: #FFFFFF;
+  --tarjeta-alta: #F0F3FF;
+  --borde: #C4C5D7;
 
   /* Texto */
-  --texto: #ffffff;
-  --texto-suave: #a0a0b0;
+  --texto: #111C2D;
+  --texto-suave: #434654;
 
-  /* Nombres que ya usaba el resto de la hoja (no se tocan las reglas). */
-  --morado-900: #0f0f13;
-  --morado-800: #1a1a23;
-  --morado-700: #232330;
-  --morado-600: #2a2a35;
-  --crema: #ffffff;
-  --gris: #a0a0b0;
-  --sombra: 0 18px 40px rgba(0, 0, 0, .55);
-  --brillo-naranja: 0 0 26px rgba(255, 107, 0, .45);
-  --brillo-dorado: 0 0 26px rgba(255, 215, 0, .4);
+  /* Compatibilidad con reglas existentes */
+  --morado-900: #0033A0;
+  --morado-800: #FFFFFF;
+  --morado-700: #E7EEFF;
+  --morado-600: #C4C5D7;
+  --crema: #111C2D;
+  --gris: #434654;
+  --sombra: 0 12px 32px rgba(17, 28, 45, .12);
+  --brillo-naranja: 0 0 24px rgba(249, 115, 22, .35);
+  --brillo-dorado: 0 0 24px rgba(255, 193, 7, .4);
   --radio: 16px;
 
   /* Tokens del Design System (bingopiramide777-2) */
+  --table-emerald: #109B6B;
+  --table-lime: #8BE038;
   --jackpot-gold: #FFC107;
   --dauber-crimson: #E11D48;
   --bingo-coral: #F97316;
@@ -59,12 +63,12 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  color: var(--crema);
+  font-family: "Truculenta", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--texto);
   background:
-    radial-gradient(1100px 600px at 78% -8%, rgba(255, 107, 0, .16), transparent 60%),
-    radial-gradient(900px 500px at 8% 12%, rgba(123, 44, 191, .32), transparent 62%),
-    linear-gradient(180deg, var(--fondo), #08080b 60%);
+    radial-gradient(1100px 600px at 80% -10%, rgba(16, 155, 107, .14), transparent 60%),
+    radial-gradient(900px 500px at 10% 10%, rgba(11, 72, 209, .10), transparent 62%),
+    linear-gradient(180deg, #F9F9FF 0%, #E7EEFF 100%);
   background-attachment: fixed;
   line-height: 1.6;
 }
