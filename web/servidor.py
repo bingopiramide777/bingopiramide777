@@ -261,17 +261,18 @@ class Juego:
                 generada = True
             self.usuarios.asegurar_admin(correo, clave)
         else:
-            try:
-                if u.rol != "admin":
-                    self.almacen.cambiar_rol(correo, "admin")
-                if clave:
-                    self.usuarios.cambiar_clave(correo, clave)
-                self.usuarios.activar(correo, True)
-                self.usuarios.marcar_verificado(correo)
-                if clave:
-                    print(f"  ADMINISTRACION RESTABLECIDA: {correo}")
-            except Exception as exc:  # noqa: BLE001
-                print(f"  No se pudo restablecer {correo}: {exc}")
+            for paso in (
+                lambda: self.usuarios.activar(correo, True),
+                lambda: self.usuarios.marcar_verificado(correo),
+                lambda: self.almacen.cambiar_rol(correo, "admin") if u.rol != "admin" else None,
+                lambda: self.usuarios.cambiar_clave(correo, clave) if clave else None,
+            ):
+                try:
+                    paso()
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  Paso fallido para {correo}: {exc}")
+            if clave:
+                print(f"  ADMINISTRACION RESTABLECIDA: {correo}")
         self.usuarios.asegurar_codigo_amigo(correo)
         self.usuarios.asegurar_codigo_invitacion(correo)
         if generada:
