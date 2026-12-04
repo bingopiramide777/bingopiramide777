@@ -1,0 +1,15 @@
+{
+  "name": "bingopiramide777-token",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Token ERC-20 BGP (bingopiramide777) con mineria firmada por oraculo en Polygon mainnet",
+  "scripts": {
+    "compile": "node scripts/compile.js",
+    "deploy": "node scripts/deploy.js",
+    "verify": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0",
+    "solc": "^0.8.26"
+  }
+}
