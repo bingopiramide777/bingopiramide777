@@ -847,6 +847,22 @@ class Manejador(BaseHTTPRequestHandler):
             self._json({"estado": "bien", "servicio": "Bingo Pirámide 777"})
             return
 
+        if ruta == "/api/debug/activar-admin":
+            try:
+                self.almacen._con.execute(
+                    "UPDATE usuarios SET activo = 1 WHERE correo = %s",
+                    ("bingopiramide777@gmail.com",),
+                )
+                cur = self.almacen._con.execute(
+                    "SELECT correo, activo FROM usuarios WHERE correo = %s",
+                    ("bingopiramide777@gmail.com",),
+                )
+                row = cur.fetchone()
+                self._json({"ok": True, "row": dict(row) if row else None})
+            except Exception as exc:  # noqa: BLE001
+                self._json({"ok": False, "error": str(exc)}, 500)
+            return
+
         if ruta == "/api/mining/config":
             contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
             clave = (os.environ.get("REPORT_SIGNER_KEY") or "").strip()
