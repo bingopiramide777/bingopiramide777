@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monedero Híbrido (Móvil) — Bingo Pirámide 777</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'table-emerald': '#7C3AED',
+        'table-forest': '#4C1D95',
+        'table-lime': '#C026D3',
+        'jackpot-gold': '#FFC107',
+        'dauber-crimson': '#E11D48',
+        'bingo-coral': '#F97316',
+        'card-ivory': '#F4F9F4',
+        'card-border': '#D4E4D8',
+        'ball-b': '#1D70E8',
+        'ball-i': '#E11D48',
+        'ball-n': '#D99B00',
+        'ball-g': '#52A814',
+        'ball-o': '#7E22CE',
+        'light-primary': '#0033A0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B48D1',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#003914',
+        'light-tertiary': '#830023',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BE0037',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#111C2D',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#CFDAF2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F3FF',
+        'light-surface-container': '#E7EEFF',
+        'light-surface-container-high': '#DEE8FF',
+        'light-surface-container-highest': '#D8E3FB',
+        'light-on-surface': '#111C2D',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#263143',
+        'light-inverse-on-surface': '#ECF1FF',
+        'light-inverse-primary': '#B6C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#00277F',
+        'dark-primary-container': '#0B48D1',
+        'dark-on-primary-container': '#BDCAFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#FFB3B6',
+        'dark-on-tertiary': '#68001A',
+        'dark-tertiary-container': '#AF0032',
+        'dark-on-tertiary-container': '#FFBBBD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#081425',
+        'dark-on-background': '#D8E3FB',
+        'dark-surface': '#081425',
+        'dark-surface-dim': '#081425',
+        'dark-surface-bright': '#2F3A4C',
+        'dark-surface-container-lowest': '#040E1F',
+        'dark-surface-container-low': '#111C2D',
+        'dark-surface-container': '#152031',
+        'dark-surface-container-high': '#1F2A3C',
+        'dark-surface-container-highest': '#2A3548',
+        'dark-on-surface': '#D8E3FB',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#D8E3FB',
+        'dark-inverse-on-surface': '#263143',
+        'dark-inverse-primary': '#1E51D9',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Ranchers"', 'sans-serif'],
+        'headline': ['"Ranchers"', 'sans-serif'],
+        'title': ['"Truculenta"', 'sans-serif'],
+        'body': ['"Truculenta"', 'sans-serif'],
+        'label': ['"Truculenta"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'ball-pop': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ball-pop': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ball-pop': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ranchers&amp;family=Spline+Sans+Mono:wght@600&amp;family=Truculenta:opsz,wght@12..72,500;12..72,700;12..72,800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="font-body text-light-on-background bg-table-forest">
+  <div class="min-h-[884px] w-full bg-gradient-to-b from-table-forest via-table-emerald to-table-lime flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile App Bar -->
+    <header class="w-full bg-light-primary-container text-light-on-primary-container shadow-md px-gutter-md py-3 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <a href="../perfil-usuario-movil/PerfilUsuarioMovil.html" aria-label="Volver al perfil" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-primary-container">Monedero</h1>
+          <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-primary-container tabular-nums">Saldo: Bs. 120,00</p>
+        </div>
+      </div>
+      <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-light-primary text-jackpot-gold font-body text-label-sm">Modo Híbrido</span>
+    </header>
+
+    <main class="w-full max-w-md mx-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <section class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-lg overflow-hidden">
+        <!-- Mobile Tabs -->
+        <div class="px-gutter-md pt-3 border-b border-light-outline-variant grid grid-cols-3 gap-1" role="tablist" aria-label="Operación de monedero">
+          <button id="mob-tab-cripto" type="button" role="tab" aria-selected="true" aria-controls="mob-panel-cripto" class="pb-2.5 border-b-2 border-light-primary text-light-primary text-center flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Cripto</span>
+            <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">Principal</span>
+          </button>
+          <button id="mob-tab-deposito" type="button" role="tab" aria-selected="false" aria-controls="mob-panel-deposito" class="pb-2.5 border-b-2 border-transparent text-light-on-surface-variant text-center flex flex-col items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Pago Móvil</span>
+          </button>
+          <button id="mob-tab-retiro" type="button" role="tab" aria-selected="false" aria-controls="mob-panel-retiro" class="pb-2.5 border-b-2 border-transparent text-light-on-surface-variant text-center flex flex-col items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Retiro</span>
+          </button>
+        </div>
+
+        <!-- Panel 1 (Default): Cripto USDT / BGP777 -->
+        <div id="mob-panel-cripto" role="tabpanel" aria-labelledby="mob-tab-cripto" class="p-gutter-md flex flex-col gap-gutter-md">
+          <div class="rounded-lg bg-light-surface-container-low border border-light-primary/30 p-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-primary uppercase">Polygon · USDT / BGP777</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-secondary">Al instante</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Recarga y cobra en <strong>USDT o BGP777</strong> sin límites bancarios. <strong>Firmar no cuesta gas</strong>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <button type="button" data-wallet="MetaMask" class="mob-wallet-btn p-2.5 rounded-lg border border-light-outline-variant bg-light-surface-bright flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-title-lg text-bingo-coral" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">token</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface">MetaMask</span>
+            </button>
+            <button type="button" data-wallet="Phantom" class="mob-wallet-btn p-2.5 rounded-lg border border-light-outline-variant bg-light-surface-bright flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-title-lg text-ball-o" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_balance_wallet</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface">Phantom</span>
+            </button>
+            <button type="button" data-wallet="Trust Wallet" class="mob-wallet-btn p-2.5 rounded-lg border border-light-outline-variant bg-light-surface-bright flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-title-lg text-light-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface">Trust</span>
+            </button>
+          </div>
+
+          <form id="mob-form-cripto" class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="mob-cripto-monto" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Monto a recargar</label>
+              <input id="mob-cripto-monto" type="number" step="0.01" min="1" placeholder="25.00" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="mob-cripto-token" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Moneda / Red</label>
+              <select id="mob-cripto-token" class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface">
+                <option value="USDT (Polygon)">USDT (Polygon · Recomendado)</option>
+                <option value="BGP777 (Polygon ERC-20)">Token BGP777 (Polygon)</option>
+                <option value="USDC (Solana)">USDC (Solana)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-md bg-light-secondary text-light-on-secondary flex items-center justify-center gap-gutter-xs shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Recargar con Cripto</span>
+            </button>
+
+            <button id="mob-btn-sign" type="button" class="w-full py-2.5 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center gap-gutter-xs shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Vincular Billetera (Sin gas)</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Panel 2: Pago Móvil (Bs.) -->
+        <div id="mob-panel-deposito" role="tabpanel" aria-labelledby="mob-tab-deposito" class="hidden p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-primary uppercase">Pago Móvil Casa</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-secondary">Banesco (0134)</span>
+            </div>
+            <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">0414-777-0134 · J-50123456-7</p>
+          </div>
+
+          <form id="mob-form-deposito" class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="mob-dep-monto" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Monto pagado (Bs.)</label>
+              <input id="mob-dep-monto" type="number" step="0.01" min="5" placeholder="150.00" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="mob-dep-ref" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Referencia</label>
+              <input id="mob-dep-ref" type="text" placeholder="Ej. 849201" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="mob-dep-banco" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Banco emisor</label>
+              <select id="mob-dep-banco" class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface">
+                <option value="Banesco">Banesco</option>
+                <option value="Mercantil">Mercantil</option>
+                <option value="Banco de Venezuela">Banco de Venezuela</option>
+                <option value="BBVA Provincial">BBVA Provincial</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center gap-gutter-xs shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Declarar Pago Móvil</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Panel 3: Retiro -->
+        <div id="mob-panel-retiro" role="tabpanel" aria-labelledby="mob-tab-retiro" class="hidden p-gutter-md flex flex-col gap-gutter-sm">
+          <form id="mob-form-retiro" class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <label for="mob-ret-metodo" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Método de retiro</label>
+              <select id="mob-ret-metodo" class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface">
+                <option value="Cripto USDT / BGP777 (Polygon · Prioritario)">Cripto USDT / BGP777 (Prioritario)</option>
+                <option value="Pago Móvil (Bolívares)">Pago Móvil (Bolívares)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="mob-ret-monto" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Monto a retirar</label>
+              <input id="mob-ret-monto" type="number" step="0.01" min="10" max="120" placeholder="50.00" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 text-body-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="mob-ret-destino" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Billetera o Pago Móvil destino</label>
+              <input id="mob-ret-destino" type="text" placeholder="0x71C...9A4B o 0414-1234567" required class="w-full rounded-md border border-light-outline-variant bg-light-surface-bright px-3 py-2 font-mono text-mono-md text-light-on-surface">
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center gap-gutter-xs shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Solicitar Retiro</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Feedback Footer -->
+        <div id="mob-wallet-feedback" role="status" class="hidden mx-gutter-md mb-gutter-md p-3 rounded-lg bg-light-secondary-container text-light-on-secondary-container">
+          <span id="mob-wallet-feedback-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = [
+        { btn: document.getElementById('mob-tab-cripto'), panel: document.getElementById('mob-panel-cripto') },
+        { btn: document.getElementById('mob-tab-deposito'), panel: document.getElementById('mob-panel-deposito') },
+        { btn: document.getElementById('mob-tab-retiro'), panel: document.getElementById('mob-panel-retiro') }
+      ];
+      var feedback = document.getElementById('mob-wallet-feedback');
+      var feedbackText = document.getElementById('mob-wallet-feedback-text');
+
+      function activate(index) {
+        tabs.forEach(function (t, i) {
+          if (i === index) {
+            t.btn.classList.add('border-light-primary', 'text-light-primary');
+            t.btn.classList.remove('border-transparent', 'text-light-on-surface-variant');
+            t.btn.setAttribute('aria-selected', 'true');
+            t.panel.classList.remove('hidden');
+          } else {
+            t.btn.classList.remove('border-light-primary', 'text-light-primary');
+            t.btn.classList.add('border-transparent', 'text-light-on-surface-variant');
+            t.btn.setAttribute('aria-selected', 'false');
+            t.panel.classList.add('hidden');
+          }
+        });
+        feedback.classList.add('hidden');
+      }
+
+      tabs.forEach(function (t, idx) {
+        t.btn.addEventListener('click', function () { activate(idx); });
+      });
+
+      document.getElementById('mob-form-cripto').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var m = document.getElementById('mob-cripto-monto').value;
+        var tok = document.getElementById('mob-cripto-token').value;
+        feedbackText.textContent = 'Recarga por ' + m + ' en ' + tok + ' iniciada. Firma en tu billetera para acreditar al instante.';
+        feedback.classList.remove('hidden');
+      });
+
+      document.getElementById('mob-form-deposito').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var m = document.getElementById('mob-dep-monto').value;
+        var r = document.getElementById('mob-dep-ref').value;
+        feedbackText.textContent = 'Pago Móvil de Bs. ' + m + ' (Ref. ' + r + ') declarado para verificación.';
+        feedback.classList.remove('hidden');
+      });
+
+      document.getElementById('mob-form-retiro').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var m = document.getElementById('mob-ret-monto').value;
+        var met = document.getElementById('mob-ret-metodo').value;
+        feedbackText.textContent = 'Retiro por ' + m + ' vía ' + met + ' registrado.';
+        feedback.classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.mob-wallet-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          feedbackText.textContent = 'Billetera ' + btn.getAttribute('data-wallet') + ' detectada (0x71C...9A4B). Toca "Vincular Billetera" sin gas.';
+          feedback.classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('mob-btn-sign').addEventListener('click', function () {
+        feedbackText.textContent = '¡Firma verificada sin gas! Billetera vinculada a tu cuenta.';
+        feedback.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

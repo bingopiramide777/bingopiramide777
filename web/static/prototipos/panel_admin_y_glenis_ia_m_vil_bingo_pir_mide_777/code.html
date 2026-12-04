@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin y Glenis IA (Móvil) — Bingo Pirámide 777</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'table-emerald': '#7C3AED',
+        'table-forest': '#4C1D95',
+        'table-lime': '#C026D3',
+        'jackpot-gold': '#FFC107',
+        'dauber-crimson': '#E11D48',
+        'bingo-coral': '#F97316',
+        'card-ivory': '#F4F9F4',
+        'card-border': '#D4E4D8',
+        'ball-b': '#1D70E8',
+        'ball-i': '#E11D48',
+        'ball-n': '#D99B00',
+        'ball-g': '#52A814',
+        'ball-o': '#7E22CE',
+        'light-primary': '#0033A0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B48D1',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006E2D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#7CF994',
+        'light-on-secondary-container': '#003914',
+        'light-tertiary': '#830023',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BE0037',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#111C2D',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#CFDAF2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F3FF',
+        'light-surface-container': '#E7EEFF',
+        'light-surface-container-high': '#DEE8FF',
+        'light-surface-container-highest': '#D8E3FB',
+        'light-on-surface': '#111C2D',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#263143',
+        'light-inverse-on-surface': '#ECF1FF',
+        'light-inverse-primary': '#B6C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#00277F',
+        'dark-primary-container': '#0B48D1',
+        'dark-on-primary-container': '#BDCAFF',
+        'dark-secondary': '#62DF7D',
+        'dark-on-secondary': '#003914',
+        'dark-secondary-container': '#1CA64D',
+        'dark-on-secondary-container': '#00250B',
+        'dark-tertiary': '#FFB3B6',
+        'dark-on-tertiary': '#68001A',
+        'dark-tertiary-container': '#AF0032',
+        'dark-on-tertiary-container': '#FFBBBD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#081425',
+        'dark-on-background': '#D8E3FB',
+        'dark-surface': '#081425',
+        'dark-surface-dim': '#081425',
+        'dark-surface-bright': '#2F3A4C',
+        'dark-surface-container-lowest': '#040E1F',
+        'dark-surface-container-low': '#111C2D',
+        'dark-surface-container': '#152031',
+        'dark-surface-container-high': '#1F2A3C',
+        'dark-surface-container-highest': '#2A3548',
+        'dark-on-surface': '#D8E3FB',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#D8E3FB',
+        'dark-inverse-on-surface': '#263143',
+        'dark-inverse-primary': '#1E51D9',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Ranchers"', 'sans-serif'],
+        'headline': ['"Ranchers"', 'sans-serif'],
+        'title': ['"Truculenta"', 'sans-serif'],
+        'body': ['"Truculenta"', 'sans-serif'],
+        'label': ['"Truculenta"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'ball-pop': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'ball-pop': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'ball-pop': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ranchers&amp;family=Spline+Sans+Mono:wght@600&amp;family=Truculenta:opsz,wght@12..72,500;12..72,700;12..72,800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-background font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Admin Bar -->
+    <header class="sticky top-0 z-30 bg-light-primary text-light-on-primary shadow-md px-gutter-md py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined text-title-lg text-jackpot-gold" aria-hidden="true">admin_panel_settings</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary truncate">Admin · 777</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-body text-label-sm px-2.5 py-1 rounded-full bg-light-primary-container text-jackpot-gold shrink-0">Admin Activo</span>
+      </div>
+      <!-- Mobile Tab Switcher -->
+      <nav aria-label="Secciones de administración" class="grid grid-cols-3 gap-1.5 mt-3">
+        <button id="mob-tab-cola" type="button" class="py-1.5 px-2 rounded-md bg-light-surface-bright text-light-primary text-center">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Pagos (3)</span>
+        </button>
+        <button id="mob-tab-retiros" type="button" class="py-1.5 px-2 rounded-md bg-light-primary-container text-light-on-primary-container text-center">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Retiros (2)</span>
+        </button>
+        <button id="mob-tab-glenis" type="button" class="py-1.5 px-2 rounded-md bg-light-primary-container text-light-on-primary-container text-center">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Glenis IA</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <!-- Compact Summary KPIs -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 shadow-sm">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant uppercase">Jugadores</span>
+          <p data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface tabular-nums">148 activos</p>
+        </div>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3 shadow-sm">
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant uppercase">Margen Neto</span>
+          <p data-design-text-token="title-lg" class="font-body text-title-lg text-light-secondary tabular-nums">Bs. 3.420,00</p>
+        </div>
+      </section>
+
+      <!-- Panel 1: Depósitos Pago Móvil -->
+      <section id="mob-panel-cola" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Depósitos Pago Móvil</h2>
+
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Karen Rodríguez</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-secondary tabular-nums">Bs. 150,00</span>
+          </div>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">Ref. 994812 · Banesco · 04/12</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" class="btn-mob-aprobar py-2 rounded-md bg-light-secondary text-light-on-secondary">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Acreditar</span>
+            </button>
+            <button type="button" class="btn-mob-rechazar py-2 rounded-md bg-light-error-container text-light-on-error-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Rechazar</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Samuel Vargas</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-secondary tabular-nums">Bs. 200,00</span>
+          </div>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">Ref. 312045 · Mercantil · 04/12</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" class="btn-mob-aprobar py-2 rounded-md bg-light-secondary text-light-on-secondary">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Acreditar</span>
+            </button>
+            <button type="button" class="btn-mob-rechazar py-2 rounded-md bg-light-error-container text-light-on-error-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Rechazar</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Panel 2: Retiros Pendientes -->
+      <section id="mob-panel-retiros" class="hidden flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Retiros Pendientes</h2>
+
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Vannesa Gómez</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-light-primary tabular-nums">Bs. 250,00</span>
+          </div>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">0414-555-0192 · V-19.876.543 · Venezuela</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" class="btn-mob-pagar py-2 rounded-md bg-light-primary-container text-light-on-primary-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Marcar Pagado</span>
+            </button>
+            <button type="button" class="btn-mob-rechazar py-2 rounded-md bg-light-error-container text-light-on-error-container">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Rechazar</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Panel 3: Glenis IA Chat -->
+      <section id="mob-panel-glenis" class="hidden rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-md overflow-hidden flex-col">
+        <header class="bg-light-primary-container text-light-on-primary-container px-gutter-md py-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-title-lg text-jackpot-gold" aria-hidden="true">smart_toy</span>
+          <div>
+            <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-primary-container">Glenis IA</h2>
+            <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-inverse-primary">Asistente contable · Sin firma de pagos</p>
+          </div>
+        </header>
+
+        <div id="mob-glenis-chat" class="p-gutter-md bg-light-surface-container-low flex flex-col gap-3 min-h-[260px]">
+          <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-3">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-primary">Glenis IA</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface mt-1">
+              Tienes 3 depósitos por revisar y 2 retiros pendientes. ¿Consulto el resumen de Zulia y Nueva Esparta?
+            </p>
+          </div>
+        </div>
+
+        <form id="mob-glenis-form" class="p-3 bg-light-surface-container-lowest border-t border-light-outline-variant flex items-center gap-2">
+          <input id="mob-glenis-input" type="text" placeholder="Pregunta a Glenis IA..." class="flex-1 rounded-md border-light-outline-variant bg-light-surface-container-lowest text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          <button type="submit" aria-label="Enviar a Glenis IA" class="w-10 h-10 rounded-md bg-light-primary-container text-light-on-primary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const mobTabs = {
+      cola: { btn: document.getElementById('mob-tab-cola'), panel: document.getElementById('mob-panel-cola') },
+      retiros: { btn: document.getElementById('mob-tab-retiros'), panel: document.getElementById('mob-panel-retiros') },
+      glenis: { btn: document.getElementById('mob-tab-glenis'), panel: document.getElementById('mob-panel-glenis') },
+    };
+
+    function switchMobTab(key) {
+      Object.entries(mobTabs).forEach(([k, item]) => {
+        const active = k === key;
+        item.panel.classList.toggle('hidden', !active);
+        item.panel.classList.toggle('flex', active);
+        item.btn.classList.toggle('bg-light-surface-bright', active);
+        item.btn.classList.toggle('text-light-primary', active);
+        item.btn.classList.toggle('bg-light-primary-container', !active);
+        item.btn.classList.toggle('text-light-on-primary-container', !active);
+      });
+    }
+
+    mobTabs.cola.btn.addEventListener('click', () => switchMobTab('cola'));
+    mobTabs.retiros.btn.addEventListener('click', () => switchMobTab('retiros'));
+    mobTabs.glenis.btn.addEventListener('click', () => switchMobTab('glenis'));
+
+    document.querySelectorAll('.btn-mob-aprobar, .btn-mob-pagar, .btn-mob-rechazar').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('article');
+        if (card) card.classList.add('opacity-50');
+      });
+    });
+
+    const mobForm = document.getElementById('mob-glenis-form');
+    const mobInput = document.getElementById('mob-glenis-input');
+    const mobChat = document.getElementById('mob-glenis-chat');
+    if (mobForm && mobInput && mobChat) {
+      mobForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = mobInput.value.trim();
+        if (!text) return;
+        const userMsg = document.createElement('div');
+        userMsg.className = 'self-end rounded-lg bg-light-primary-container text-light-on-primary-container p-2.5 max-w-[85%]';
+        userMsg.innerHTML = `<p data-design-text-token="body-md" class="font-body text-body-md">${text}</p>`;
+        mobChat.appendChild(userMsg);
+        mobInput.value = '';
+      });
+    }
+  </script>
+
+
+</body></html>
