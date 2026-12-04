@@ -1,4 +1,4 @@
-﻿# Scripts de Administración - Bingo Pirámide 777
+# Scripts de Administración - Bingo Pirámide 777
 
 ## 1. Recrear Cuentas de Administrador
 
