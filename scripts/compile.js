@@ -1,4 +1,5 @@
-// Compila el contrato con solc 0.8.20 (optimizador 200 runs) y guarda el artifact.
+// Compila el contrato y guarda el artifact. Usa solc 0.8.20 si se puede bajar;
+// si no, cae al compilador incluido en el paquete (compatible con ^0.8.20).
 const fs = require("fs");
 const path = require("path");
 const solc = require("solc");
@@ -13,7 +14,22 @@ function findImports(p) {
   catch (e) { return { error: e.message }; }
 }
 
+function loadRemote(version) {
+  return new Promise((resolve, reject) => {
+    solc.loadRemoteVersion(version, (err, snapshot) => (err ? reject(err) : resolve(snapshot)));
+  });
+}
+
 (async () => {
+  let compiler;
+  try {
+    compiler = await loadRemote(VERSION);
+    console.log("solc remoto:", VERSION);
+  } catch (e) {
+    compiler = solc;
+    console.log("solc local:", solc.version(), "(no se pudo bajar", VERSION + ")");
+  }
+
   const source = fs.readFileSync(FILE, "utf8");
   const input = {
     language: "Solidity",
@@ -24,23 +40,17 @@ function findImports(p) {
     },
   };
 
-  const sol = await solc.loadRemoteVersion(VERSION);
-  const out = JSON.parse(sol.compile(JSON.stringify(input), { import: findImports }));
-
+  const out = JSON.parse(compiler.compile(JSON.stringify(input), { import: findImports }));
   if (out.errors) {
-    const graves = out.errors.filter((e) => e.severity === "error");
     for (const e of out.errors) console.error(e.formattedMessage);
-    if (graves.length) process.exit(1);
+    if (out.errors.some((e) => e.severity === "error")) process.exit(1);
   }
 
   const c = out.contracts["bingopiramide777.sol"]["bingopiramide777"];
+  const artifact = { abi: c.abi, bytecode: "0x" + c.evm.bytecode.object, solc: compiler.version() };
   fs.mkdirSync(OUT, { recursive: true });
-  const artifact = { abi: c.abi, bytecode: "0x" + c.evm.bytecode.object, solc: VERSION };
   fs.writeFileSync(path.join(OUT, "bingopiramide777.json"), JSON.stringify(artifact, null, 2));
-
-  const bin = Buffer.from(c.evm.bytecode.object, "hex");
-  console.log("COMPILA OK");
-  console.log("  bytecode bytes:", bin.length);
-  console.log("  'bingopiramide777' en bytecode:", bin.includes(Buffer.from("bingopiramide777")));
-  console.log("  artifact:", path.join(OUT, "bingopiramide777.json"));
-})().catch((e) => { console.error(e); process.exit(1); });
+  const funcs = c.abi.filter((x) => x.type === "function").map((x) => x.name);
+  console.log("OK ->", path.join(OUT, "bingopiramide777.json"));
+  console.log("funciones:", funcs.length, "| rescueERC20:", funcs.includes("rescueERC20"), "| acceptOwnership:", funcs.includes("acceptOwnership"));
+})();
