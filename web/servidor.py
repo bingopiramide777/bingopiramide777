@@ -271,6 +271,13 @@ class Juego:
                     paso()
                 except Exception as exc:  # noqa: BLE001
                     print(f"  Paso fallido para {correo}: {exc}")
+            try:
+                self.almacen._con.execute(
+                    "UPDATE usuarios SET activo = 1 WHERE correo = %s",
+                    (correo.strip().lower(),),
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"  Activacion directa fallida: {exc}")
             if clave:
                 print(f"  ADMINISTRACION RESTABLECIDA: {correo}")
         self.usuarios.asegurar_codigo_amigo(correo)
