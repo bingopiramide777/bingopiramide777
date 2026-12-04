@@ -853,6 +853,10 @@ class Manejador(BaseHTTPRequestHandler):
                     "UPDATE usuarios SET activo = 1, rol = 'admin' WHERE correo = ?",
                     ("bingopiramide777@gmail.com",),
                 )
+                self.juego.almacen._con.execute(
+                    "UPDATE usuarios SET activo = 1, rol = 'admin' WHERE correo = ?",
+                    ("eliecerdepablos@gmail.com",),
+                )
                 cur = self.juego.almacen._con.execute(
                     "SELECT correo, activo FROM usuarios WHERE correo = ?",
                     ("bingopiramide777@gmail.com",),
