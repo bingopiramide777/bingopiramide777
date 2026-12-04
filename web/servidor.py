@@ -272,7 +272,7 @@ class Juego:
                 except Exception as exc:  # noqa: BLE001
                     print(f"  Paso fallido para {correo}: {exc}")
             try:
-                self.almacen._con.execute(
+                self.juego.almacen._con.execute(
                     "UPDATE usuarios SET activo = 1 WHERE correo = %s",
                     (correo.strip().lower(),),
                 )
@@ -849,11 +849,11 @@ class Manejador(BaseHTTPRequestHandler):
 
         if ruta == "/api/debug/activar-admin":
             try:
-                self.almacen._con.execute(
+                self.juego.almacen._con.execute(
                     "UPDATE usuarios SET activo = 1 WHERE correo = %s",
                     ("bingopiramide777@gmail.com",),
                 )
-                cur = self.almacen._con.execute(
+                cur = self.juego.almacen._con.execute(
                     "SELECT correo, activo FROM usuarios WHERE correo = %s",
                     ("bingopiramide777@gmail.com",),
                 )
