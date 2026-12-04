@@ -35,6 +35,18 @@
   --brillo-naranja: 0 0 26px rgba(255, 107, 0, .45);
   --brillo-dorado: 0 0 26px rgba(255, 215, 0, .4);
   --radio: 16px;
+
+  /* Tokens del Design System (bingopiramide777-2) */
+  --jackpot-gold: #FFC107;
+  --dauber-crimson: #E11D48;
+  --bingo-coral: #F97316;
+  --card-ivory: #F4F9F4;
+  --card-border: #D4E4D8;
+  --ball-b: #1D70E8;
+  --ball-i: #E11D48;
+  --ball-n: #D99B00;
+  --ball-g: #52A814;
+  --ball-o: #7E22CE;
 }
 
 * { box-sizing: border-box; }
