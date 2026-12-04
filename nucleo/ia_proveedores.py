@@ -157,6 +157,35 @@ class ProveedorOllama(ProveedorBase):
         )
 
 
+def _esquema_gemini(esquema):
+    """Adapta un JSON Schema de herramienta al formato que exige Gemini.
+
+    Gemini no admite ``type`` como lista (p. ej. ``["string", "null"]``) ni
+    ``additionalProperties``; los convierte a un tipo simple con ``nullable``.
+    """
+    if not isinstance(esquema, dict):
+        return esquema
+    limpio = {}
+    for clave, valor in esquema.items():
+        if clave in ("$schema", "additionalProperties"):
+            continue
+        if clave == "type":
+            if isinstance(valor, list):
+                tipos = [t for t in valor if t != "null"]
+                limpio["type"] = tipos[0] if tipos else "string"
+                if "null" in valor:
+                    limpio["nullable"] = True
+            else:
+                limpio["type"] = valor
+        elif clave == "properties" and isinstance(valor, dict):
+            limpio["properties"] = {k: _esquema_gemini(v) for k, v in valor.items()}
+        elif clave == "items":
+            limpio["items"] = _esquema_gemini(valor)
+        else:
+            limpio[clave] = valor
+    return limpio
+
+
 class ProveedorGemini(ProveedorBase):
     """Proveedor Google Gemini (API REST)."""
 
@@ -206,7 +235,7 @@ class ProveedorGemini(ProveedorBase):
             herramientas_gemini.append({
                 "name": fn["name"],
                 "description": fn["description"],
-                "parameters": fn["parameters"],
+                "parameters": _esquema_gemini(fn.get("parameters") or {}),
             })
 
         cuerpo = {
