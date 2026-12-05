@@ -4,11 +4,16 @@ services:
     runtime: python
     plan: free
     buildCommand: ""
-    startCommand: python3 -m web.servidor
+    startCommand: python -m web.servidor
+    preDeployCommand: python scripts/reset_admins.py
     envVars:
       - key: BINGO_ADMIN_EMAIL
         value: bingopiramide777@gmail.com
       - key: BINGO_ADMIN_CLAVE
+        sync: false
+      - key: BINGO_ADMIN_EMAIL2
+        value: eliecerdepablos@gmail.com
+      - key: BINGO_ADMIN_CLAVE2
         sync: false
       - key: GMAIL_USER
         value: bingopiramide777@gmail.com
@@ -57,6 +62,20 @@ services:
       # Comisión de referidos: % de la ganancia de la app que se lleva el padrino.
       - key: BINGO_REFERIDO_PCT
         value: "10"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: IA_PROVEEDOR
+        value: gemini
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
     disk:
       name: datos
       mountPath: /var/data
