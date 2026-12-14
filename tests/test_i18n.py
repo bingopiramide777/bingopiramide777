@@ -21,6 +21,12 @@ CLAVES = (
     "referidos.regla_padrino", "referidos.pastilla",
 )
 
+CLAVES_LOBBY = (
+    "nav.salas", "lobby.titulo", "lobby.entrada", "lobby.en_vivo",
+    "lobby.juego", "lobby.entrar", "lobby.jugadores_titulo",
+    "lobby.jugadores_entrada", "lobby.crear",
+)
+
 
 class I18nTest(unittest.TestCase):
     @classmethod
@@ -45,11 +51,18 @@ class I18nTest(unittest.TestCase):
                 self.assertIn(f'"{clave}"', self.bloques[code],
                               f"{code} no tiene {clave}")
 
+    def test_todos_los_idiomas_tienen_las_claves_del_lobby(self):
+        for code in IDIOMAS:
+            for clave in CLAVES_LOBBY:
+                self.assertIn(f'"{clave}"', self.bloques[code],
+                              f"{code} no tiene {clave}")
+
     def test_los_marcadores_coinciden_con_el_espanol(self):
         def marcadores(texto: str) -> list[str]:
             return sorted(re.findall(r"\{([a-z]+)\}", texto))
 
-        for clave in ("mesa.cartas_gratis", "referidos.pie", "referidos.pastilla"):
+        for clave in ("mesa.cartas_gratis", "referidos.pie", "referidos.pastilla",
+                      "lobby.en_vivo", "lobby.entrar"):
             base = marcadores(self._valor("es", clave))
             for code in IDIOMAS:
                 self.assertEqual(marcadores(self._valor(code, clave)), base,
