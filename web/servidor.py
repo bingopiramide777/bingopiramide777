@@ -734,19 +734,39 @@ class Manejador(BaseHTTPRequestHandler):
 
     # -- utilidades --
 
-    def _json(self, datos, codigo: int = 200) -> None:
+    def _json(self, datos, codigo: int = 200, cabeceras: dict | None = None) -> None:
         cuerpo = json.dumps(datos, ensure_ascii=False).encode("utf-8")
         self.send_response(codigo)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(cuerpo)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
+        for nombre, valor in (cabeceras or {}).items():
+            self.send_header(nombre, valor)
         self.end_headers()
         if not self._cabeza:
             self.wfile.write(cuerpo)
 
-    def _error(self, mensaje: str, codigo: int = 400) -> None:
-        self._json({"error": mensaje}, codigo)
+    def _error(self, mensaje: str, codigo: int = 400,
+               cabeceras: dict | None = None) -> None:
+        self._json({"error": mensaje}, codigo, cabeceras)
+
+    def _cookie(self, nombre: str) -> str:
+        crudo = self.headers.get("Cookie") or ""
+        for trozo in crudo.split(";"):
+            clave, _, valor = trozo.strip().partition("=")
+            if clave == nombre:
+                return valor
+        return ""
+
+    def _cookie_sesion(self, token: str, borrar: bool = False) -> str:
+        """Cookie HttpOnly de 10 años: la sesión sobrevive a cerrar la app."""
+        partes = [f"bp777_token={token}", "Path=/", "HttpOnly", "SameSite=Lax",
+                  "Max-Age=0" if borrar else f"Max-Age={10 * 365 * 24 * 3600}"]
+        proto = (self.headers.get("X-Forwarded-Proto") or "").lower()
+        if proto == "https" or (self.headers.get("X-Forwarded-Ssl") or "") == "on":
+            partes.append("Secure")
+        return "; ".join(partes)
 
     def _leer_json(self) -> dict:
         # El tope cubre la foto de perfil: 300 KB en claro son ~400 KB en base64
@@ -761,7 +781,13 @@ class Manejador(BaseHTTPRequestHandler):
 
     def _token(self) -> str:
         cabecera = self.headers.get("Authorization") or ""
-        return cabecera[7:].strip() if cabecera.startswith("Bearer ") else ""
+        if cabecera.startswith("Bearer "):
+            return cabecera[7:].strip()
+        # La cookie HttpOnly solo sirve para recuperar la sesión y para salir.
+        # El resto de la API exige el Bearer para no abrir la puerta a CSRF.
+        if urlparse(self.path).path in ("/api/sesion", "/api/salir"):
+            return self._cookie("bp777_token")
+        return ""
 
     def _jugador(self) -> str | None:
         sesion = self.juego.usuarios.sesion(self._token())
@@ -965,12 +991,15 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/sesion":
             # Quién es de verdad esta sesión. El navegador no se fía de lo que
             # tenga guardado: lo pregunta al servidor cada vez que arranca.
-            jugador = self._jugador()
-            if not jugador:
-                self._error("Sin sesión.", 401)
+            sesion = self.juego.usuarios.sesion(self._token())
+            if not sesion:
+                self._error("Sin sesión.", 401,
+                            {"Set-Cookie": self._cookie_sesion("", borrar=True)})
                 return
+            jugador = sesion.correo
             datos_jugador = self._jugador_json(jugador)
             self._json({"correo": jugador,
+                        "token": sesion.token,
                         "nombre": datos_jugador["nombre"],
                         "foto_url": datos_jugador["foto_url"],
                         "admin": self.juego.usuarios.es_admin(jugador)})
@@ -1544,14 +1573,16 @@ class Manejador(BaseHTTPRequestHandler):
                     sesion = self.juego.usuarios.entrar(datos.get("correo", ""), datos.get("clave", ""))
                     admin = self.juego.usuarios.es_admin(sesion.correo)
                 self._json({"ok": True, "token": sesion.token, "caduca": sesion.caduca,
-                            "correo": sesion.correo, "admin": admin})
+                            "correo": sesion.correo, "admin": admin},
+                           cabeceras={"Set-Cookie": self._cookie_sesion(sesion.token)})
             except Exception as exc:  # noqa: BLE001
                 self._error(str(exc), 401)
             return
 
         if ruta == "/api/salir":
             self.juego.usuarios.salir(self._token())
-            self._json({"ok": True})
+            self._json({"ok": True},
+                       cabeceras={"Set-Cookie": self._cookie_sesion("", borrar=True)})
             return
 
         if ruta == "/api/recargar":

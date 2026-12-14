@@ -2,6 +2,7 @@
 
 const $ = (sel) => document.querySelector(sel);
 const CLAVE_TOKEN = "bp777_token";
+const CLAVE_SALIDA = "bp777_salida";   // marca de cierre explícito: no restaurar la cookie
 
 let token = localStorage.getItem(CLAVE_TOKEN) || "";
 let esAdmin = false;
@@ -50,9 +51,20 @@ async function pedir(ruta, opciones = {}) {
   if (token) cabeceras["Authorization"] = "Bearer " + token;
   if (paisActual) cabeceras["X-Pais"] = paisActual;
   if (idiomaElegido()) cabeceras["X-Idioma"] = idiomaElegido();
-  const respuesta = await fetch(ruta, { ...opciones, headers: cabeceras });
+  let respuesta;
+  try {
+    respuesta = await fetch(ruta, { ...opciones, headers: cabeceras });
+  } catch (err) {
+    const e = new Error(t("aviso.algo_mal"));
+    e.sinConexion = true;
+    throw e;
+  }
   const datos = await respuesta.json().catch(() => ({}));
-  if (!respuesta.ok) throw new Error(datos.error || t("aviso.algo_mal"));
+  if (!respuesta.ok) {
+    const e = new Error(datos.error || t("aviso.algo_mal"));
+    e.status = respuesta.status;
+    throw e;
+  }
   return datos;
 }
 
@@ -161,13 +173,21 @@ function pintarSesion() {
 
 /* Borra la sesión de este dispositivo. El panel de administración es una página
    aparte: nunca se recuerda aquí, así que este cierre no afecta a nadie más. */
-function cerrarSesion() {
-  try { post("/api/salir"); } catch (e) { /* da igual */ }
+function limpiarSesionLocal() {
   localStorage.removeItem(CLAVE_TOKEN);
   localStorage.removeItem("bp777_correo");
   localStorage.removeItem("bp777_admin");
   localStorage.removeItem("bp777_foto");
   token = "";
+  esAdmin = false;
+}
+
+async function cerrarSesion() {
+  // La marca impide que la cookie HttpOnly vuelva a abrir la sesión si el
+  // servidor no alcanza a borrarla (por ejemplo, sin conexión).
+  localStorage.setItem(CLAVE_SALIDA, "1");
+  try { await post("/api/salir"); } catch (e) { /* sin conexión: la marca basta */ }
+  limpiarSesionLocal();
   location.reload();
 }
 
@@ -392,6 +412,7 @@ function abrirAcceso(modo) {
       if (modo === "entrar") {
         const res = await post("/api/entrar", datos);
         token = res.token;
+        localStorage.removeItem(CLAVE_SALIDA);
         localStorage.setItem(CLAVE_TOKEN, token);
         localStorage.setItem("bp777_correo", res.correo);
         localStorage.setItem("bp777_admin", res.admin ? "1" : "0");
@@ -1973,36 +1994,49 @@ async function refrescarRetiros() {
 // Así, si el token ya no vale (o es de otra cuenta), el sitio no se queda pegado
 // en modo administrador: el servidor manda.
 async function comprobarSesion() {
-  if (!token) { esAdmin = false; pintarSesion(); return; }
+  // Cierre explícito: no se restaura la cookie.
+  if (localStorage.getItem(CLAVE_SALIDA) === "1") {
+    limpiarSesionLocal();
+    pintarSesion();
+    return;
+  }
   try {
+    // Si localStorage se vació (webview que se cierra al minimizar), el
+    // servidor aún puede reconocer la cookie HttpOnly y devolver el token.
     const s = await get("/api/sesion");
+    if (s.token) {
+      token = s.token;
+      localStorage.setItem(CLAVE_TOKEN, token);
+    }
     esAdmin = !!s.admin;
     localStorage.setItem("bp777_correo", s.correo);
     localStorage.setItem("bp777_admin", s.admin ? "1" : "0");
     if (s.foto_url) localStorage.setItem("bp777_foto", s.foto_url + "&t=" + Date.now());
     else localStorage.removeItem("bp777_foto");
   } catch (err) {
-    // El token caducó o no vale: se limpia y se sigue como visitante.
-    localStorage.removeItem(CLAVE_TOKEN);
-    localStorage.removeItem("bp777_correo");
-    localStorage.removeItem("bp777_admin");
-    token = "";
-    esAdmin = false;
+    // Solo se cierra la sesión si el servidor dice que ya no vale. Un corte
+    // de red o un servidor dormido no deben echar al jugador.
+    if (err.status === 401 || err.status === 403) {
+      limpiarSesionLocal();
+    }
   }
   pintarSesion();
 }
 
 // Si el navegador revive la página desde su caché (botón atrás), se comprueba
 // otra vez la sesión: no puede reaparecer un panel que ya no toca.
-window.addEventListener("pageshow", (e) => {
-  if (e.persisted && token) { comprobarSesion(); refrescarBilletera(); }
+window.addEventListener("pageshow", async (e) => {
+  if (e.persisted) {
+    await comprobarSesion();
+    if (token) refrescarBilletera();
+  }
 });
 // Al volver a la pestaña (por ejemplo, tras firmar en la app de la billetera)
 // se revalida la sesión y la billetera: así el estado se pone al día sin recargar.
-window.addEventListener("focus", () => {
-  if (!token) return;
-  comprobarSesion();
-  refrescarBilletera();
+// También recupera la sesión si el webview borró localStorage al minimizarse.
+window.addEventListener("focus", async () => {
+  await comprobarSesion();
+  if (token) refrescarBilletera();
 });
 
 pintarCartonDemo();

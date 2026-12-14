@@ -2,6 +2,7 @@
 
 const $ = (s) => document.querySelector(s);
 const CLAVE_TOKEN = "bp777_token";
+const CLAVE_SALIDA = "bp777_salida";
 
 let token = localStorage.getItem(CLAVE_TOKEN) || "";
 let jugadores = [];
@@ -20,9 +21,20 @@ const banderaPais = (code) => {
 async function pedir(ruta, opciones = {}) {
   const cabeceras = { "Content-Type": "application/json" };
   if (token) cabeceras["Authorization"] = "Bearer " + token;
-  const r = await fetch(ruta, { ...opciones, headers: cabeceras });
+  let r;
+  try {
+    r = await fetch(ruta, { ...opciones, headers: cabeceras });
+  } catch (err) {
+    const e = new Error("No hay conexión con el servidor.");
+    e.sinConexion = true;
+    throw e;
+  }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Error " + r.status);
+  if (!r.ok) {
+    const e = new Error(d.error || "Error " + r.status);
+    e.status = r.status;
+    throw e;
+  }
   return d;
 }
 const get = (r) => pedir(r);
@@ -68,6 +80,9 @@ function pintarSesion(correo) {
   salir.style.padding = ".4rem 1rem";
   salir.textContent = "Salir";
   salir.onclick = async () => {
+    // Evita que la cookie HttpOnly reabra la sesión en la portada si el
+    // servidor no alcanza a borrarla.
+    localStorage.setItem(CLAVE_SALIDA, "1");
     try { await post("/api/salir"); } catch (e) { /* da igual */ }
     localStorage.removeItem(CLAVE_TOKEN);
     localStorage.removeItem("bp777_correo");
@@ -120,6 +135,7 @@ function abrirAcceso() {
       const res = await post("/api/entrar", datos);
       if (!res.admin) throw new Error("Esa cuenta no es de administración.");
       token = res.token;
+      localStorage.removeItem(CLAVE_SALIDA);
       localStorage.setItem(CLAVE_TOKEN, token);
       localStorage.setItem("bp777_correo", res.correo);
       $("#dialogo").hidden = true;
@@ -1193,9 +1209,15 @@ async function cargarTodo() {
     pintarLanzadera();
     abrirVentana("resumen");
   } catch (err) {
-    avisar(err.message, "error");
-    localStorage.removeItem(CLAVE_TOKEN);
-    abrirAcceso();
+    // Solo se cierra la sesión si el servidor dice que ya no vale. Un corte
+    // de red o un servidor dormido no deben sacar al administrador.
+    if (err.status === 401 || err.status === 403) {
+      avisar(err.message, "error");
+      localStorage.removeItem(CLAVE_TOKEN);
+      abrirAcceso();
+    } else {
+      avisar(err.message, "error");
+    }
   }
 }
 

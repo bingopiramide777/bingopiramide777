@@ -40,7 +40,8 @@ class ServidorTest(unittest.TestCase):
 
     # -- ayuda --
 
-    def pedir(self, ruta, datos=None, token=None, cabeceras_extra=None):
+    def pedir(self, ruta, datos=None, token=None, cabeceras_extra=None,
+              devolver_cabeceras=False):
         cabeceras = {"Content-Type": "application/json"}
         if token:
             cabeceras["Authorization"] = "Bearer " + token
@@ -52,9 +53,11 @@ class ServidorTest(unittest.TestCase):
             method="POST" if cuerpo else "GET")
         try:
             with urllib.request.urlopen(peticion, timeout=10) as r:
-                return r.status, json.loads(r.read().decode())
+                cuerpo_r = json.loads(r.read().decode())
+                return (r.status, cuerpo_r, r.headers) if devolver_cabeceras else (r.status, cuerpo_r)
         except urllib.error.HTTPError as e:
-            return e.code, json.loads(e.read().decode())
+            cuerpo_r = json.loads(e.read().decode())
+            return (e.code, cuerpo_r, e.headers) if devolver_cabeceras else (e.code, cuerpo_r)
 
     def usuario(self, correo, clave="miClaveSegura1", recarga=None):
         self.pedir("/api/registro", {"correo": correo, "clave": clave})
@@ -1324,6 +1327,59 @@ class ServidorTest(unittest.TestCase):
         token = self.usuario("sinfoto@correo.com")
         _, s = self.pedir("/api/sesion", token=token)
         self.assertEqual(s["foto_url"], "")
+
+    def test_entrar_deja_cookie_de_sesion_larga(self):
+        self.pedir("/api/registro", {"correo": "cookie@correo.com",
+                                     "clave": "miClaveSegura1"})
+        estado, _, cabeceras = self.pedir(
+            "/api/entrar", {"correo": "cookie@correo.com", "clave": "miClaveSegura1"},
+            devolver_cabeceras=True)
+        self.assertEqual(estado, 200)
+        cookie = cabeceras.get("Set-Cookie")
+        self.assertIn("bp777_token=", cookie)
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Lax", cookie)
+        self.assertIn("Max-Age=315360000", cookie)
+        self.assertNotIn("Secure", cookie)
+
+    def test_la_cookie_lleva_secure_detras_de_https(self):
+        self.pedir("/api/registro", {"correo": "segura@correo.com",
+                                     "clave": "miClaveSegura1"})
+        _, _, cabeceras = self.pedir(
+            "/api/entrar", {"correo": "segura@correo.com", "clave": "miClaveSegura1"},
+            cabeceras_extra={"X-Forwarded-Proto": "https"}, devolver_cabeceras=True)
+        self.assertIn("Secure", cabeceras.get("Set-Cookie"))
+
+    def test_la_cookie_recupera_la_sesion_sin_bearer(self):
+        token = self.usuario("recuperar@correo.com")
+        estado, s = self.pedir(
+            "/api/sesion", cabeceras_extra={"Cookie": f"bp777_token={token}"})
+        self.assertEqual(estado, 200)
+        self.assertEqual(s["correo"], "recuperar@correo.com")
+        self.assertEqual(s["token"], token)
+
+    def test_la_cookie_no_sirve_para_el_resto_de_la_api(self):
+        token = self.usuario("solo-cookie@correo.com")
+        estado, _ = self.pedir(
+            "/api/billetera", cabeceras_extra={"Cookie": f"bp777_token={token}"})
+        self.assertEqual(estado, 401)
+
+    def test_salir_borra_la_cookie_y_la_sesion(self):
+        token = self.usuario("salir@correo.com")
+        estado, _, cabeceras = self.pedir("/api/salir", {}, token=token,
+                                          devolver_cabeceras=True)
+        self.assertEqual(estado, 200)
+        self.assertIn("Max-Age=0", cabeceras.get("Set-Cookie"))
+        estado, _ = self.pedir("/api/sesion", token=token)
+        self.assertEqual(estado, 401)
+        estado, _ = self.pedir(
+            "/api/sesion", cabeceras_extra={"Cookie": f"bp777_token={token}"})
+        self.assertEqual(estado, 401)
+
+    def test_sesion_sin_cookie_borra_la_cookie_vieja(self):
+        estado, _, cabeceras = self.pedir("/api/sesion", devolver_cabeceras=True)
+        self.assertEqual(estado, 401)
+        self.assertIn("Max-Age=0", cabeceras.get("Set-Cookie"))
 
     def test_guardar_y_servir_la_foto(self):
         token = self.usuario("confoto@correo.com")
