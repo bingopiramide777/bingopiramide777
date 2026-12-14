@@ -1775,19 +1775,50 @@ function pintarEnlaceBilletera(enlace) {
 
 /* --- país y moneda --- */
 
+/* La IP del servidor puede ser la de Render o estar bloqueada; la del navegador
+   es la del jugador. Se pregunta a ipwho.is (CORS abierto) y, si falla, se sigue
+   con lo que detecte el servidor o con el idioma del navegador. */
+async function detectarPorIp() {
+  try {
+    const control = new AbortController();
+    const limite = setTimeout(() => control.abort(), 3500);
+    const respuesta = await fetch("https://ipwho.is/", {
+      signal: control.signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    clearTimeout(limite);
+    if (!respuesta.ok) return null;
+    const d = await respuesta.json();
+    if (!d || d.success === false || !d.country_code) return null;
+    return {
+      pais: String(d.country_code).toUpperCase(),
+      region: d.region || "",
+      ciudad: d.city || "",
+      zona: (d.timezone && d.timezone.id) || d.timezone || "",
+    };
+  } catch (err) {
+    return null;
+  }
+}
+
 async function cargarPaises() {
   try {
     const cat = await get("/api/paises");
     catalogoPaises = cat.paises || [];
-    // Si el jugador no ha elegido país, se adopta el que detectó el servidor
-    // (por IP o por idioma); así los importes salen en la moneda correcta.
-    if (!paisActual) paisActual = cat.pais_actual || cat.pais_por_defecto || "VE";
+    // Si el jugador no ha elegido país, se adopta el que detectó el navegador
+    // o, en su defecto, el servidor (por IP o por idioma).
+    if (!paisActual) {
+      paisActual = (geoInfo && geoInfo.pais) || cat.pais_actual || cat.pais_por_defecto || "VE";
+    }
     // Si el país guardado ya no existe, se vuelve al de por defecto.
     if (!catalogoPaises.some((p) => p.code === paisActual)) {
       paisActual = cat.pais_por_defecto || "VE";
     }
     paisInfo = catalogoPaises.find((p) => p.code === paisActual) || catalogoPaises[0] || null;
-    try { geoInfo = await get("/api/geo"); } catch (err) { geoInfo = null; }
+    if (!geoInfo || !geoInfo.region) {
+      try { geoInfo = await get("/api/geo"); } catch (err) { /* conserva el del navegador */ }
+    }
     pintarSelectorPais();
   } catch (err) { /* sin catálogo se queda en dólares */ }
 }
@@ -1982,9 +2013,21 @@ conectarPortada();
 // Primero el idioma (los textos), luego el país (la moneda), y al final las
 // salas: así los importes ya salen en la moneda del país y en su idioma.
 idiomaActual = idiomaActual || detectarIdioma();
-cargarIdiomas()
-  .then(() => { aplicarIdioma(); return cargarPaises(); })
-  .then(() => { cargarConfigRetiro(); cargarSalas(); });
+(async () => {
+  // Primero el país por la IP del navegador; luego el idioma y la moneda.
+  if (!paisActual) {
+    const geo = await detectarPorIp();
+    if (geo && geo.pais) {
+      paisActual = geo.pais;
+      geoInfo = geo;
+    }
+  }
+  await cargarIdiomas();
+  aplicarIdioma();
+  await cargarPaises();
+  cargarConfigRetiro();
+  cargarSalas();
+})();
 const formSala = $("#form-sala");
 if (formSala) {
   const selectPuestos = $("#select-puestos");
