@@ -19,6 +19,7 @@ import urllib.request
 
 _API = "https://ipwho.is/{ip}"
 _TTL = 24 * 3600
+_TTL_FALLO = 10 * 60
 _TIMEOUT = 2.5
 _MAX_CACHE = 2048
 
@@ -96,8 +97,10 @@ def geolocalizar(ip: str | None) -> dict | None:
     ahora = time.time()
     with _lock:
         guardado = _cache.get(ip)
-        if guardado and ahora - guardado[0] < _TTL:
-            return guardado[1]
+        if guardado:
+            ttl = _TTL if guardado[1] else _TTL_FALLO
+            if ahora - guardado[0] < ttl:
+                return guardado[1]
     datos = _consultar(ip)
     with _lock:
         _cache[ip] = (ahora, datos)
