@@ -514,6 +514,8 @@ class Juego:
         No mueve dinero ni toca la billetera: la carta se crea sin cobrar y queda
         fuera del bote. Solo se entrega si el invitado ya jugó pagando, está
         verificado, no gastó antes su carta y el padrino no pasó su tope diario.
+        Tampoco se entrega en una sala creada por el propio padrino, para que no
+        pueda autoregalarse cartas.
         """
         referido = (referido or "").strip().lower()
         padrino = self.referidos.padrino_de(referido)
@@ -527,6 +529,13 @@ class Juego:
         if exige_padrino_activo() and not self.almacen.ha_pagado_alguna_vez(padrino):
             return None
         if not self.usuarios.esta_verificado(referido):
+            return None
+        try:
+            sala = self.salas.de(partida.sala)
+        except Exception:
+            sala = None
+        if sala is not None and sala.dueno and sala.dueno == padrino:
+            # El padrino es dueño de la sala: no se autoregalaría la carta.
             return None
         if not partida.abierta:
             return None

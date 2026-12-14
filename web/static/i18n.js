@@ -46,7 +46,7 @@ const TEXTOS = {
     "referidos.tabla_cuando": "Cuándo",
     "referidos.codigo_copiado": "Código copiado. Pásaselo a quien quieras invitar.",
     "referidos.copiar_manual": "Copia tu código de amigo:",
-    "referidos.reglas": "Una carta por invitado, solo con entrada pagada y correo verificado. Hay un tope de cartas gratis al día para evitar cuentas falsas.",
+    "referidos.reglas": "Una carta por invitado, solo con entrada pagada y correo verificado. Hay un tope de cartas gratis al día y no se regala en una sala creada por el propio padrino, para evitar cuentas falsas.",
     "referidos.regla_padrino": "Para cobrar la carta, el padrino debe haber jugado al menos una partida pagada.",
     "referidos.pastilla": "Cartas gratis: {n}",
     /* -- marca y portada -- */
@@ -431,7 +431,7 @@ const TEXTOS = {
     "referidos.tabla_cuando": "When",
     "referidos.codigo_copiado": "Code copied. Share it with anyone you want to invite.",
     "referidos.copiar_manual": "Copy your friend code:",
-    "referidos.reglas": "One card per guest, only with a paid entry and a verified email. There is a daily free-card limit to prevent fake accounts.",
+    "referidos.reglas": "One card per guest, only with a paid entry and a verified email. There is a daily free-card limit and it is not granted in a room created by the referrer, to prevent fake accounts.",
     "referidos.regla_padrino": "To collect the card, the referrer must have played at least one paid game.",
     "referidos.pastilla": "Free cards: {n}",
     "app.eslogan": "We're the bee's knees",

@@ -1151,6 +1151,19 @@ class ServidorTest(unittest.TestCase):
             self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
             self.assertEqual(self.almacen.total_cartones_referido("nuevo@correo.com"), 1)
 
+    def test_el_padrino_no_cobra_en_su_propia_sala(self):
+        padrino, ahijado = self._pareja("dueno@correo.com", "hijo@correo.com")
+        _, s = self.pedir("/api/sala/crear", {
+            "nombre": "La del padrino", "modo": "normal",
+            "precio": "10,00", "publica": True}, padrino)
+        sala_id = s["sala"]["id"]
+        self.pedir("/api/carton", {"sala": sala_id}, ahijado)
+        self.assertEqual(self.almacen.total_cartones_referido("dueno@correo.com"), 0,
+                         "el padrino no debe autoregalarse en su propia sala")
+        # La carta sigue disponible para una sala de la casa.
+        self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+        self.assertEqual(self.almacen.total_cartones_referido("dueno@correo.com"), 1)
+
     def test_el_enlace_de_invitacion_tambien_regala_carta(self):
         token = self.usuario("jefa@correo.com")
         _, inv = self.pedir("/api/invitacion", token=token)

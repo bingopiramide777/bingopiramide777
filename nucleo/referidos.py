@@ -12,6 +12,7 @@ Frenos anti-abuso (cuentas falsas):
 - Una sola carta gratis por cuenta invitada en toda su vida (índice único).
 - Tope de cartas gratis por padrino cada 24 h (``BINGO_REFERIDO_MAX_DIA``).
 - No valen autoreferidos ni referidos cruzados (A invita a B y B a A).
+- No se regala carta en una sala creada por el propio padrino.
 - El padrino debe ser una cuenta activa de jugador, no la administración.
 - Con ``BINGO_REFERIDO_EXIGE_PADRINO_ACTIVO=1``, el padrino debe haber jugado
   al menos una partida pagada: así no se pueden criar cuentas solo a cobrar.
