@@ -34,7 +34,7 @@ cargar_env()
 from nucleo.glenis import ErrorDeGlenis, Glenis
 from nucleo.glenis_herramientas import Herramientas
 from nucleo.idiomas import IDIOMAS
-from nucleo.referidos import Referidos
+from nucleo.referidos import Referidos, exige_padrino_activo, max_por_dia
 from nucleo.retiros import ErrorDeRetiro, Retiros
 from nucleo.salas import (SALA_CASA_ID, SALA_CASA_NOMBRE, ErrorDeSalas, Salas)
 
@@ -201,7 +201,7 @@ class Juego:
         sala = self.salas.evento()
         partida = self.partida(sala.id)
         jugadores = len(partida.jugadores())
-        bote = partida.precio_carton * len(partida.cartones)
+        bote = self.mesa.sala.bote(partida.id)
         porcentajes = list(sala.premios_pct)
         premios = [
             {"puesto": i + 1, "pct": pct,
@@ -346,7 +346,7 @@ class Juego:
                     "detalle": cartones,
                     "premios": [g for g in partida.ganadores if g.get("jugador") == correo],
                 })
-            bote = partida.precio_carton * len(partida.cartones)
+            bote = self.mesa.sala.bote(partida.id)
             return {
                 "sala": self._sala_publica(sala),
                 "id": partida.id,
@@ -486,6 +486,9 @@ class Juego:
                 carton.marcar(bola)
             partida.cartones[carton.id] = carton
             partida.dueno[carton.id] = f["correo"]
+        # Las cartas regaladas siguen siendo gratis tras un reinicio: no vuelven
+        # a contar en el bote.
+        partida.gratis = self.almacen.cartones_gratis_de_partida(fila["id"])
         return partida
 
     def _guardar(self, partida) -> None:
@@ -504,6 +507,57 @@ class Juego:
         carton = partida.cartones[carton_id]
         numeros = ";".join("|".join(str(n) for n in fila) for fila in carton.numeros)
         self.almacen.guardar_carton(carton_id, partida.id, partida.dueno[carton_id], numeros)
+
+    def regalar_carton_referido(self, partida, referido: str) -> dict | None:
+        """Da al padrino una carta gratis en la misma partida de su invitado.
+
+        No mueve dinero ni toca la billetera: la carta se crea sin cobrar y queda
+        fuera del bote. Solo se entrega si el invitado ya jugó pagando, está
+        verificado, no gastó antes su carta y el padrino no pasó su tope diario.
+        """
+        referido = (referido or "").strip().lower()
+        padrino = self.referidos.padrino_de(referido)
+        if not padrino or padrino == referido:
+            return None
+        if self.referidos.ya_gano(referido) or not self.referidos.puede_dar(padrino):
+            return None
+        dueno = self.usuarios.usuario(padrino)
+        if dueno is None or not dueno.activo or dueno.rol != "jugador":
+            return None
+        if exige_padrino_activo() and not self.almacen.ha_pagado_alguna_vez(padrino):
+            return None
+        if not self.usuarios.esta_verificado(referido):
+            return None
+        if not partida.abierta:
+            return None
+        try:
+            self.comprobar_aforo(partida, padrino)
+            self.comprobar_cupo(partida)
+            self.comprobar_max_cartones(partida, padrino, 1)
+        except Exception:
+            # Sin sitio para el padrino: no se gasta la carta del invitado; se
+            # intentará en la próxima partida en la que juegue.
+            return None
+        mov_id = f"cr-{secrets.token_hex(6)}"
+        carton, _ = self.mesa.sala.comprar_carton(partida.id, padrino)
+        if not self.almacen.anotar_carton_referido(
+                mov_id, partida.id, padrino, referido, carton.id, time.time()):
+            # Otro proceso se adelantó: se retira la carta recién creada.
+            partida.cartones.pop(carton.id, None)
+            partida.dueno.pop(carton.id, None)
+            return None
+        try:
+            partida.gratis.add(carton.id)
+            self.guardar_carton(partida, carton.id)
+            self._guardar(partida)
+        except Exception:
+            self.almacen.borrar_carton_referido(mov_id)
+            partida.cartones.pop(carton.id, None)
+            partida.dueno.pop(carton.id, None)
+            partida.gratis.discard(carton.id)
+            raise
+        return {"padrino": padrino, "referido": referido, "partida": partida.id,
+                "carton": carton.id, "sala": getattr(partida, "sala", "")}
 
     # -- la administración coloca jugadores y cartas a mano --
 
@@ -554,6 +608,8 @@ class Juego:
                 self.guardar_carton(partida, carton_id)
                 comprados.append(carton_id)
             self._guardar(partida)
+            if cobrar:
+                self.regalar_carton_referido(partida, correo)
             saldo = self.monedero.saldo(correo)
         return {
             "correo": correo,
@@ -592,6 +648,7 @@ class Juego:
             for cid in ids:
                 partida.cartones.pop(cid, None)
                 partida.dueno.pop(cid, None)
+                partida.gratis.discard(cid)
                 self.almacen.borrar_carton(cid)
             self._guardar(partida)
         return {"correo": correo, "quitados": len(ids),
@@ -615,6 +672,7 @@ class Juego:
                 self.monedero.devolver(correo, devuelto, motivo=f"cartón devuelto {partida.id}")
             partida.cartones.pop(carton_id, None)
             partida.dueno.pop(carton_id, None)
+            partida.gratis.discard(carton_id)
             self.almacen.borrar_carton(carton_id)
             self._guardar(partida)
         return {"carton": carton_id, "devuelto": devuelto,
@@ -985,7 +1043,7 @@ class Manejador(BaseHTTPRequestHandler):
                 # Cuentas de antes de los referidos: se les da código al vuelo.
                 self.juego.usuarios.asegurar_codigo_amigo(jugador)
                 resumen = self.juego.referidos.resumen(jugador)
-            self._json({"ok": True, **resumen})
+            self._json({"ok": True, "exige_padrino_activo": exige_padrino_activo(), **resumen})
             return
 
         if ruta == "/api/invitacion":
@@ -1086,7 +1144,11 @@ class Manejador(BaseHTTPRequestHandler):
                 return
             with self.juego.candado:
                 saldo = self.juego.monedero.saldo(jugador)
+                # Las cartas gratis por referidos no son dinero ni tocan la
+                # billetera: solo se muestran para que el jugador sepa que las tiene.
                 self._json({"saldo": saldo, "saldo_texto": a_texto(saldo),
+                            "cartones_gratis": self.juego.almacen.total_cartones_referido(jugador),
+                            "max_por_dia": max_por_dia(),
                             "admin": self.juego.usuarios.es_admin(jugador)})
             return
 
@@ -1285,16 +1347,13 @@ class Manejador(BaseHTTPRequestHandler):
                 self._error("Solo para administración.", 403)
                 return
             with self.juego.candado:
-                filas = self.juego.almacen.referidos(500)
-                total = sum(int(f["centimos"]) for f in filas)
-                self._json({"referidos": [
+                filas = self.juego.almacen.cartones_referido(500)
+                self._json({"cartones": [
                     {"partida": f["partida"], "referido": f["referido"],
-                     "padrino": f["padrino"], "centimos": f["centimos"],
-                     "texto": a_texto(f["centimos"]), "cuando": f["cuando"]}
+                     "padrino": f["padrino"], "carton": f["carton"],
+                     "cuando": f["cuando"]}
                     for f in filas],
-                    "total": total, "total_texto": a_texto(total),
-                    "pct": self.juego.referidos.porcentaje(),
-                    "economia_pais": self.juego.salas.economia_por_pais().get("paises", [])})
+                    "total": len(filas), "max_por_dia": max_por_dia()})
             return
 
         if ruta == "/api/admin/cobros":
@@ -1547,7 +1606,7 @@ class Manejador(BaseHTTPRequestHandler):
                     vista["soy_dueno"] = bool(sala.dueno and sala.dueno == jugador)
                     vista["max_cartones"] = sala.max_cartones
                     vista["reparto"] = self.juego.salas.reparto_de_sala(
-                        sala.id, partida.precio_carton * len(partida.cartones))
+                        sala.id, self.juego.mesa.sala.bote(partida.id))
                     if sala.es_evento:
                         vista["evento"] = self.juego.info_evento()
                 self._json({"ok": True, "partida": vista})
@@ -1606,6 +1665,9 @@ class Manejador(BaseHTTPRequestHandler):
                         self.juego.guardar_carton(partida, carton_id)
                         comprados.append({"carton": carton_id, "numeros": carton.numeros})
                     self.juego._guardar(partida)
+                    # Entrada pagada del invitado: su padrino recibe una carta
+                    # gratis en esta misma partida. Sin tocar saldo ni billetera.
+                    regalo = self.juego.regalar_carton_referido(partida, jugador)
                     saldo = self.juego.monedero.saldo(jugador)
                 primero = comprados[0]
                 self._json({"ok": True, "carton": primero["carton"],
@@ -1613,7 +1675,7 @@ class Manejador(BaseHTTPRequestHandler):
                             "cartones": comprados, "cantidad": len(comprados),
                             "precio": precio, "precio_texto": a_texto(precio),
                             "precio_total_texto": a_texto(precio * len(comprados)),
-                            "saldo": saldo})
+                            "saldo": saldo, "carta_referido": regalo})
             except Exception as exc:  # noqa: BLE001
                 self._error(str(exc))
             return
@@ -1650,11 +1712,6 @@ class Manejador(BaseHTTPRequestHandler):
                     res = self.juego.mesa.resolver_cantada(partida.id, jugador, datos.get("carton", ""))
                     # El premio de la partida es la suma de todos los puestos.
                     partida.premio = sum(res.get("premios") or [res["premio"]])
-                    # Los padrinos de los ganadores cobran su parte de la app.
-                    # Se liquida puesto a puesto: la parte de la app ya está
-                    # calculada en el reparto, así que no se toca el 80/10/10.
-                    self.juego.referidos.liquidar(
-                        partida.id, list(partida.ganadores), res, self.juego.monedero)
                     self.juego._guardar(partida)
                     res["premio_texto"] = a_texto(res["premio"])
                     res["nombre_puesto"] = NOMBRES_PUESTO[res["puesto"] - 1] \

@@ -59,9 +59,12 @@ services:
         value: "101019628"
       - key: BINGO_ADMIN_CUENTA_US_DATO3
         value: "211072264375"
-      # Comisión de referidos: % de la ganancia de la app que se lleva el padrino.
-      - key: BINGO_REFERIDO_PCT
-        value: "10"
+      # Referidos: tope de cartas gratis por padrino cada 24 h (no hay comisión).
+      - key: BINGO_REFERIDO_MAX_DIA
+        value: "5"
+      # El padrino debe haber jugado al menos una partida pagada antes de cobrar.
+      - key: BINGO_REFERIDO_EXIGE_PADRINO_ACTIVO
+        value: "1"
       - key: GEMINI_API_KEY
         sync: false
       - key: IA_PROVEEDOR

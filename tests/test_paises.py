@@ -19,8 +19,8 @@ class PaisesTest(unittest.TestCase):
     def test_todos_los_paises_usan_el_dolar(self):
         for p in paises.PAISES:
             self.assertEqual(p.moneda, "USD", f"{p.code} no está en dólares")
-            # El símbolo es el gesto de mano 🫰, no el dólar.
-            self.assertEqual(p.simbolo, "🫰", f"{p.code} no usa el símbolo 🫰")
+            # El símbolo es el gesto de mano USDT, no el dólar.
+            self.assertEqual(p.simbolo, "USDT", f"{p.code} no usa el símbolo USDT")
             # La bandera se calcula sola desde el código ISO.
             self.assertTrue(p.bandera, f"{p.code} sin bandera")
 
@@ -33,18 +33,18 @@ class PaisesTest(unittest.TestCase):
         self.assertIsNone(paises.pais("XX"))
         self.assertFalse(paises.es_pais_valido("XX"))
         # Un país raro cae al de por defecto, no rompe el formateo.
-        self.assertEqual(paises.simbolo_de("XX"), "🫰")
+        self.assertEqual(paises.simbolo_de("XX"), "USDT")
 
     def test_formateo_siempre_en_dolares(self):
-        # El dinero es el mismo en todo el mundo; el símbolo es 🫰.
-        self.assertEqual(paises.formatear(123450, "VE"), "🫰 1.234,50")
-        self.assertEqual(paises.formatear(123450, "CO"), "🫰 1.234,50")
-        self.assertEqual(paises.formatear(123450, "CL"), "🫰 1.234,50")
-        self.assertEqual(paises.formatear(123450, "US"), "🫰 1.234,50")
-        self.assertEqual(paises.formatear(123450, "JP"), "🫰 1.234,50")
+        # El dinero es el mismo en todo el mundo; el símbolo es USDT.
+        self.assertEqual(paises.formatear(123450, "VE"), "USDT 1.234,50")
+        self.assertEqual(paises.formatear(123450, "CO"), "USDT 1.234,50")
+        self.assertEqual(paises.formatear(123450, "CL"), "USDT 1.234,50")
+        self.assertEqual(paises.formatear(123450, "US"), "USDT 1.234,50")
+        self.assertEqual(paises.formatear(123450, "JP"), "USDT 1.234,50")
 
     def test_formateo_negativo(self):
-        self.assertEqual(paises.formatear(-500, "VE"), "-🫰 5,00")
+        self.assertEqual(paises.formatear(-500, "VE"), "-USDT 5,00")
 
     def test_no_hay_conversion_entre_paises(self):
         from nucleo.money import a_texto
@@ -53,7 +53,7 @@ class PaisesTest(unittest.TestCase):
         for code in ("VE", "CO", "CL", "US"):
             with self.subTest(code=code):
                 paises.usar_pais(code)
-                self.assertEqual(a_texto(999900), "🫰 9.999,00")
+                self.assertEqual(a_texto(999900), "USDT 9.999,00")
         paises.usar_pais("VE")
 
     def test_la_moneda_base_no_convierte(self):
@@ -75,8 +75,8 @@ class PaisesTest(unittest.TestCase):
             self.assertEqual(paises.a_base(1_000, "US"), 1_000)
 
     def test_formatear_local_usa_dolares(self):
-        self.assertEqual(paises.formatear_local(40_000, "US"), "🫰 400,00")
-        self.assertEqual(paises.formatear_local(40_000, "VE"), "🫰 400,00")
+        self.assertEqual(paises.formatear_local(40_000, "US"), "USDT 400,00")
+        self.assertEqual(paises.formatear_local(40_000, "VE"), "USDT 400,00")
 
     def test_un_pais_invalido_no_cambia_el_activo(self):
         paises.usar_pais("VE")

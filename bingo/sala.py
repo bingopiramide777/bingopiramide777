@@ -30,6 +30,8 @@ class Partida:
     estado: str = "vendiendo"   # vendiendo | jugando | terminada
     cartones: dict[str, Carton] = field(default_factory=dict)   # id_carton -> carton
     dueno: dict[str, str] = field(default_factory=dict)         # id_carton -> jugador
+    # Cartas regaladas por referidos: juegan, pero no meten dinero al bote.
+    gratis: set[str] = field(default_factory=set)
     bombo: Bombo = field(default_factory=Bombo)
     ganador: str | None = None
     carton_ganador: str | None = None
@@ -180,9 +182,15 @@ class Sala:
         return partida
 
     def bote(self, partida_id: str) -> int:
-        """Lo que se recaudó con los cartones de esta partida (céntimos)."""
+        """Lo que se recaudó con los cartones de esta partida (céntimos).
+
+        Las cartas regaladas por referidos no meten dinero al bote: si contaran,
+        el premio saldría de dinero que nadie pagó y la casa perdería. Juegan y
+        pueden ganar el premio de los cartones pagados, pero no lo inflan.
+        """
         partida = self._partida(partida_id)
-        return partida.precio_carton * len(partida.cartones)
+        pagados = sum(1 for cid in partida.cartones if cid not in partida.gratis)
+        return partida.precio_carton * pagados
 
     def _partida(self, partida_id: str) -> Partida:
         try:

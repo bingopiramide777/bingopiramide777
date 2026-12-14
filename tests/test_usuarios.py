@@ -157,9 +157,9 @@ class InvitacionTest(unittest.TestCase):
         self.u.registrar("nueva@correo.com", "miClaveSegura1", "Nueva",
                          codigo_invitacion=codigo)
         self.assertEqual(self.u.quien_invito("nueva@correo.com"), "jefa@correo.com")
-        # Y no cuenta como referido: son sistemas aparte.
+        # El enlace de invitación también cuenta como referido: da carta gratis.
         fila = self.almacen.usuario("nueva@correo.com")
-        self.assertEqual(fila["referido_por"], "")
+        self.assertEqual(fila["referido_por"], "jefa@correo.com")
 
     def test_un_codigo_de_invitacion_que_no_existe_falla(self):
         with self.assertRaises(ErrorDeUsuario):

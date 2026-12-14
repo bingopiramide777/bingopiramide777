@@ -366,10 +366,10 @@ def bandera_de(code: str) -> str:
     return "".join(chr(0x1F1E6 + ord(c) - ord("A")) for c in code)
 
 
-# El dinero es el mismo en todo el mundo: dólares, con el símbolo 🫰.
+# El dinero es el mismo en todo el mundo: USDT.
 # Se genera la lista entera para que cualquier país del mundo pueda jugar.
 PAISES: tuple[Pais, ...] = tuple(
-    Pais(code, nombre, "USD", "🫰", bandera_de(code), "", "dólares")
+    Pais(code, nombre, "USD", "USDT", bandera_de(code), "", "USDT")
     for code, nombre in _CODIGOS_PAISES
 )
 

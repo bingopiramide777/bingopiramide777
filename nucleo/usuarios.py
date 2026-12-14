@@ -193,9 +193,15 @@ class Usuarios:
             if fila_padrino is None:
                 raise ErrorDeUsuario("Ese código de amigo no existe.")
             padrino = fila_padrino["correo"]
-        # Quién lo trajo a la sala de trabajo. Es OTRO código (el de invitación),
-        # no el de amigo: no dispara comisiones de referidos, solo dice de quién es
-        # la gente que entra a trabajar desde casa.
+            if padrino == correo:
+                raise ErrorDeUsuario("No puedes usar tu propio código de amigo.")
+            # Referido cruzado: si el padrino ya fue traído por esta misma cuenta,
+            # el premio se estaría pagando dos veces por las mismas personas.
+            claves_padrino = fila_padrino.keys()
+            if "referido_por" in claves_padrino and fila_padrino["referido_por"] == correo:
+                raise ErrorDeUsuario("Ese código crearía un referido cruzado.")
+        # Quién lo trajo a la sala de trabajo. Este enlace también cuenta como
+        # referido: da carta gratis, nunca dinero.
         invitado_por = ""
         codigo_invitacion = (codigo_invitacion or "").strip().upper()
         if codigo_invitacion:
@@ -203,6 +209,15 @@ class Usuarios:
             if fila_invita is None:
                 raise ErrorDeUsuario("Ese código de invitación no existe.")
             invitado_por = fila_invita["correo"]
+            if invitado_por == correo:
+                raise ErrorDeUsuario("No puedes usar tu propio código de invitación.")
+            claves_invita = fila_invita.keys()
+            if "referido_por" in claves_invita and fila_invita["referido_por"] == correo:
+                raise ErrorDeUsuario("Ese código crearía un referido cruzado.")
+            # El enlace de invitación también cuenta como referido: la carta
+            # gratis se dispara igual que con el código de amigo.
+            if not padrino:
+                padrino = invitado_por
         # El código propio se genera aquí y se garantiza único.
         mi_codigo = self._codigo_libre(correo)
         mi_codigo_casa = self._codigo_invitacion_libre(correo)

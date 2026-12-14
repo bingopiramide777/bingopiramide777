@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0033A0">
+<meta name="theme-color" content="#FFFFFF">
 <title>Bingo Pirámide 777 — Bingo en línea</title>
 <meta name="description" content="Bingo Pirámide 777 — sala de bingo de 75 bolas. Compra tu cartón, sigue las bolas y canta bingo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Ranchers&family=Spline+Sans+Mono:wght@500;700&family=Truculenta:opsz,wght@12..72,500;12..72,700;12..72,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilos.css">
+<link rel="stylesheet" href="/tema-blanco.css">
 <link rel="icon" href="/emblema.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/emblema.svg">
 </head>
@@ -18,9 +19,10 @@
 <!-- ===== Portada: puente sobre el lago de Maracaibo + emblema + acceso ===== -->
 <section class="portada" id="portada">
   <div class="portada__contenido">
-    <img class="portada__emblema" src="/emblema.svg" alt="Emblema de Bingo Pirámide 777" width="132" height="132">
-    <h1 class="portada__nombre">BINGO<b>PIRÁMIDE</b><em>777</em></h1>
-    <p class="portada__slogan" data-i18n="app.eslogan">Somos la pepa del queso</p>
+    <img class="portada__portada" src="/portada-bingo-777.jpg" alt="Somos la Pepa del Queso — Bingo Pirámide 777" width="1376" height="768">
+    <img class="portada__emblema" src="/logo-bingo-777-nuevo.jpg" alt="Emblema de Bingo Pirámide 777" width="132" height="132">
+    <h1 class="portada__nombre visualmente-oculto">BINGO<b>PIRÁMIDE</b><em>777</em></h1>
+    <p class="portada__slogan visualmente-oculto" data-i18n="app.eslogan">Somos la pepa del queso</p>
 
     <!-- Acceso tipo app: dos botones grandes, cómodos para el pulgar -->
     <div class="portada__acceso" id="portada-acceso">
@@ -47,16 +49,18 @@
 
 <header class="cabecera">
   <a class="marca" href="/">
-    <img class="marca__icono" src="/emblema.svg" alt="" width="34" height="34">
+    <img class="marca__icono" src="/logo-bingo-777-nuevo.jpg" alt="" width="34" height="34">
     <span class="marca__texto">Bingo<b>Pirámide</b><em>777</em></span>
   </a>
   <div class="cabecera__menu">
     <nav class="nav">
+      <a href="#salas" data-i18n="nav.salas">Salas</a>
       <a href="#jugar" data-i18n="nav.jugar">Jugar</a>
       <a href="#torneos" data-i18n="nav.torneos">Torneos</a>
       <a href="#estadisticas" data-i18n="nav.estadisticas">Estadísticas</a>
       <a href="#como" data-i18n="nav.como">Cómo se juega</a>
       <a href="#premios" data-i18n="nav.premios">Premios</a>
+      <a href="#referidos" data-i18n="nav.referidos">Invita y gana</a>
       <a href="#retirar" data-i18n="nav.retirar">Retirar</a>
       <a href="#billetera" data-i18n="nav.billetera">Billetera</a>
     </nav>
@@ -90,6 +94,28 @@
       <div class="rejilla" id="carton-demo"></div>
     </div>
   </section>
+
+  <section class="lobby" id="salas" aria-label="Salas de la Casa">
+    <div class="lobby__cabecera">
+      <div>
+        <h2 data-i18n="lobby.titulo">Salas de la Casa</h2>
+        <p data-i18n="lobby.entrada">Elige tu mesa oficial: 80% del bote va al ganador y 20% a la casa.</p>
+      </div>
+      <span class="lobby__vivo">
+        <span class="lobby__punto" aria-hidden="true"></span>
+        <span id="lobby-en-vivo">—</span>
+      </span>
+    </div>
+    <div class="lobby__grid" id="salas-destacadas"></div>
+    <div class="lobby__jugadores">
+      <div>
+        <h3 data-i18n="lobby.jugadores_titulo">Salas de Jugadores</h3>
+        <p data-i18n="lobby.jugadores_entrada">Crea tu propia sala y gana 10% de cada bingo al instante.</p>
+      </div>
+      <a class="boton boton--principal" href="#mis-salas" data-i18n="lobby.crear">Crear mi sala</a>
+    </div>
+  </section>
+
 
   <section class="panel" id="jugar">
     <div class="panel__cabecera">
@@ -166,7 +192,8 @@
         <div class="tarjeta tarjeta--saldo">
           <div>
             <p class="tarjeta__etiqueta" data-i18n="mesa.tu_saldo">Tu saldo</p>
-            <p class="saldo" id="saldo">$ 0,00</p>
+            <p class="saldo" id="saldo">USDT 0,00</p>
+            <p class="ayuda" id="cartas-gratis-linea" hidden></p>
           </div>
           <div class="recarga">
             <button class="boton boton--principal boton--alto" id="btn-recargar" data-i18n="mesa.recargar">Depositar</button>
@@ -201,7 +228,7 @@
         </select>
       </label>
       <label><span id="etiqueta-precio" data-i18n="salas.precio">Precio del cartón ({moneda})</span>
-        <input type="text" name="precio" inputmode="decimal" placeholder="$ 10,00" required data-moneda-placeholder>
+        <input type="text" name="precio" inputmode="decimal" placeholder="USDT 10,00" required data-moneda-placeholder>
       </label>
       <label><span data-i18n="salas.quien_entra">¿Quién puede entrar?</span>
         <select name="publica">
@@ -235,34 +262,6 @@
     <div id="tabla-mis-salas"></div>
   </section>
 
-  <section class="panel panel--suave" id="invitacion">
-    <div class="panel__cabecera">
-      <h2 data-i18n="invitacion.titulo">Tarjeta de invitación</h2>
-      <div class="pastilla" id="invitacion-pastilla">—</div>
-    </div>
-    <p class="entrada" data-i18n="invitacion.entrada">Comparte tu tarjeta con quien quieras. Con tu código entra gente nueva a la sala de trabajo y tú ganas una comisión por cada partida que jueguen.</p>
-    <div class="tarjeta-invitacion" id="tarjeta-invitacion">
-      <div class="tarjeta-invitacion__marca">
-        <span class="tarjeta-invitacion__app">BINGO<b>PIRÁMIDE</b><em>777</em></span>
-        <span class="tarjeta-invitacion__etiqueta" data-i18n="invitacion.marca">Gana dinero desde casa</span>
-      </div>
-      <p class="tarjeta-invitacion__sala" id="invitacion-sala-nombre">—</p>
-      <div class="tarjeta-invitacion__datos">
-        <div class="ficha-cobro__dato">
-          <span class="ficha-cobro__etiqueta" data-i18n="invitacion.tu_codigo">Tu código de invitación</span>
-          <strong id="invitacion-codigo">—</strong>
-          <button class="boton boton--fantasma boton--mini" id="btn-copiar-invitacion" data-i18n="invitacion.copiar">Copiar</button>
-        </div>
-        <div class="ficha-cobro__dato">
-          <span class="ficha-cobro__etiqueta" data-i18n="invitacion.tu_enlace">Tu enlace de registro</span>
-          <strong id="invitacion-enlace" class="invitacion-enlace">—</strong>
-          <button class="boton boton--fantasma boton--mini" id="btn-copiar-enlace-invitacion" data-i18n="invitacion.copiar_enlace">Copiar enlace</button>
-        </div>
-      </div>
-      <p class="tarjeta-invitacion__pie" id="invitacion-pie"></p>
-    </div>
-  </section>
-
   <div class="dialogo" id="dialogo-trabajo" hidden>
     <div class="dialogo__caja" role="dialog" aria-modal="true">
       <button class="dialogo__cerrar" id="trabajo-cerrar" aria-label="Cerrar">×</button>
@@ -278,7 +277,7 @@
           </select>
         </label>
         <label><span data-i18n="salas.precio">Precio del cartón ({moneda})</span>
-          <input type="text" name="precio" inputmode="decimal" placeholder="$ 10,00" data-moneda-placeholder required>
+          <input type="text" name="precio" inputmode="decimal" placeholder="USDT 10,00" data-moneda-placeholder required>
         </label>
         <button class="boton boton--principal boton--alto" type="submit" data-i18n="salas.trabajo_guardar">Guardar juego y precio</button>
       </form>
@@ -290,14 +289,21 @@
       <h2 data-i18n="referidos.titulo">Invita y gana</h2>
       <div class="pastilla" id="referidos-pastilla">—</div>
     </div>
-    <p class="entrada" data-i18n="referidos.entrada">Pasa tu código de amigo a quien quieras. Cuando esa persona se registre con él y gane un bingo, tú cobras una comisión.</p>
+    <p class="entrada" data-i18n="referidos.entrada">Comparte tu código de amigo. Cuando tu invitado se registre, confirme su correo y juegue su primera partida pagada, tú recibes una carta gratis en esa misma partida. No se toca tu saldo ni tu billetera.</p>
     <div class="ficha-cobro">
       <div class="ficha-cobro__dato">
         <span class="ficha-cobro__etiqueta" data-i18n="referidos.tu_codigo">Tu código de amigo</span>
         <strong id="referidos-codigo">—</strong>
         <button class="boton boton--fantasma boton--mini" id="btn-copiar-codigo" data-i18n="referidos.copiar">Copiar</button>
       </div>
+      <div class="ficha-cobro__dato">
+        <span class="ficha-cobro__etiqueta" data-i18n="referidos.tu_enlace">Tu enlace de registro</span>
+        <strong id="referidos-enlace" class="referido-enlace">—</strong>
+        <button class="boton boton--fantasma boton--mini" id="btn-copiar-enlace-referido" data-i18n="referidos.copiar_enlace">Copiar enlace</button>
+      </div>
       <p class="ayuda" id="referidos-pie"></p>
+      <p class="ayuda" data-i18n="referidos.reglas">Una carta por invitado, solo con entrada pagada y correo verificado. Hay un tope de cartas gratis al día para evitar cuentas falsas.</p>
+      <p class="ayuda" id="referidos-regla-padrino" hidden></p>
     </div>
     <div id="tabla-referidos"></div>
   </section>

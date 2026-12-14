@@ -44,7 +44,7 @@ function formatear(centimos) {
   return (centimos < 0 ? "-" : "") + "$ " + entero + "," + String(n % 100).padStart(2, "0");
 }
 
-// El precio se muestra con el símbolo de la moneda (🫰, $, Bs…). Al editar hay
+// El precio se muestra con el símbolo de la moneda (USDT, $, Bs…). Al editar hay
 // que quedarse solo con el número: el servidor no entiende el símbolo.
 function soloImporte(texto) {
   const m = String(texto || "").match(/(\d[\d.,]*)/);
@@ -564,35 +564,25 @@ async function cargarReferidosAdmin() {
   const caja = cuerpo("referidos");
   if (!caja) return;
   const r = await get("/api/admin/referidos");
-  const porPais = r.economia_pais || [];
-  const tarjetas = [
-    ["Comisión de padrinos", r.pct + "%", "de la ganancia de la app"],
-    ["Total pagado", r.total_texto, "a padrinos"],
-  ];
   caja.innerHTML = `
-    <p class="entrada">Cada padrino cobra el ${r.pct}% de lo que la app gana cuando
-       uno de sus invitados canta bingo. Sale de la parte de la app: el premio del
-       ganador y la comisión del anfitrión no se tocan.</p>
-    <div class="tarjetas-resumen">${tarjetas.map(([t, v, p]) => `
+    <p class="entrada">Incentivo sin dinero: cuando un invitado verificado juega su
+       primera partida pagada, su padrino recibe una carta gratis en esa misma
+       partida. No se toca el saldo ni la billetera de nadie. Tope:
+       ${r.max_por_dia} cartas por padrino al día.</p>
+    <div class="tarjetas-resumen">
       <div class="tarjeta-resumen">
-        <p class="tarjeta-resumen__titulo">${t}</p>
-        <p class="tarjeta-resumen__valor">${v}</p>
-        <p class="tarjeta-resumen__pie">${p}</p>
-      </div>`).join("")}</div>
-    <h3>Ganancia de la app por país</h3>
+        <p class="tarjeta-resumen__titulo">Cartas regaladas</p>
+        <p class="tarjeta-resumen__valor">${r.total}</p>
+        <p class="tarjeta-resumen__pie">en total</p>
+      </div>
+    </div>
+    <h3>Últimas cartas gratis</h3>
     <div class="tabla-envoltorio"><table class="tabla">
-      <thead><tr><th>País</th><th>Ganancia de la app</th></tr></thead>
-      <tbody>${porPais.length ? porPais.map((p) => `
-        <tr><td>${p.pais}</td><td>${p.app_texto}</td></tr>`).join("")
-        : '<tr><td colspan="2" class="vacio">Sin datos todavía.</td></tr>'}
-      </tbody></table></div>
-    <h3>Últimas comisiones</h3>
-    <div class="tabla-envoltorio"><table class="tabla">
-      <thead><tr><th>Padrino</th><th>Invitado</th><th>Comisión</th><th>Partida</th></tr></thead>
-      <tbody>${r.referidos.length ? r.referidos.map((f) => `
+      <thead><tr><th>Padrino</th><th>Invitado</th><th>Partida</th><th>Cartón</th></tr></thead>
+      <tbody>${r.cartones.length ? r.cartones.map((f) => `
         <tr><td>${f.padrino}</td><td>${f.referido}</td>
-          <td>${f.texto}</td><td>${f.partida}</td></tr>`).join("")
-        : '<tr><td colspan="4" class="vacio">Sin comisiones todavía.</td></tr>'}
+          <td>${f.partida}</td><td>${f.carton}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="vacio">Sin cartas gratis todavía.</td></tr>'}
       </tbody></table></div>`;
 }
 
@@ -1129,7 +1119,7 @@ function cartonHtml(c) {
     const libre = f === 2 && col === 2;
     const marca = libre || marcados.has(`${f}-${col}`);
     return `<td class="${marca ? "carton-mini__marcado" : ""}">${
-      libre ? '<img class="carton-mini__logo" src="/emblema.svg" alt="libre">' : n}</td>`;
+      libre ? '<img class="carton-mini__logo" src="/logo-bingo-777-nuevo.jpg" alt="libre">' : n}</td>`;
   }).join("")}</tr>`).join("");
   return `<table class="carton-mini"><tbody>${filas}</tbody></table>`;
 }

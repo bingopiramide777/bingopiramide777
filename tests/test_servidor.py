@@ -118,7 +118,7 @@ class ServidorTest(unittest.TestCase):
         g = datos["ganadores"][0]
         self.assertEqual(g["nombre"], "Ana P.")
         self.assertEqual(g["sala"], "Sala Roma")
-        self.assertEqual(g["premio_texto"], "🫰 1.500,00")
+        self.assertEqual(g["premio_texto"], "USDT 1.500,00")
         self.assertNotIn("@", g["nombre"])
 
     def test_sin_ganadores_la_lista_viene_vacia(self):
@@ -365,7 +365,7 @@ class ServidorTest(unittest.TestCase):
         sala = next(s for s in r["salas"] if s["id"] == "sala-ganar-desde-casa")
         self.assertEqual(sala["modo"], "carton_lleno")
         self.assertEqual(sala["max_cartones"], 6)
-        self.assertEqual(sala["precio_texto"], "🫰 2,00")
+        self.assertEqual(sala["precio_texto"], "USDT 2,00")
 
     def test_no_se_pueden_comprar_mas_de_seis_cartones_en_la_sala_de_casa(self):
         """El tope por jugador es lo que impide acaparar el bote."""
@@ -398,7 +398,7 @@ class ServidorTest(unittest.TestCase):
         estado, r = self.pedir("/api/sala/crear", {
             "nombre": "La de Ana", "modo": "normal", "precio": "25,00", "publica": True}, token)
         self.assertEqual(estado, 200)
-        self.assertEqual(r["sala"]["precio_texto"], "🫰 25,00")
+        self.assertEqual(r["sala"]["precio_texto"], "USDT 25,00")
         self.assertEqual(r["sala"]["dueno"], "ana@correo.com")
         self.assertIn("10%", r["mensaje"])
 
@@ -464,7 +464,7 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertEqual(len(r["salas"]), 1)
         self.assertEqual(r["ganancias"]["anfitrion"], 0)
-        self.assertEqual(r["ganancias"]["anfitrion_texto"], "🫰 0,00")
+        self.assertEqual(r["ganancias"]["anfitrion_texto"], "USDT 0,00")
 
     def test_el_jugador_juega_en_la_sala_que_elige(self):
         token = self.usuario("ana@correo.com", recarga="5000,00")
@@ -505,7 +505,7 @@ class ServidorTest(unittest.TestCase):
         estado, r = self.pedir("/api/admin/evento",
                                {"precio": "100,00", "aforo": 2, "premios_pct": "70,20,10"}, at)
         self.assertEqual(estado, 200)
-        self.assertEqual(r["evento"]["precio_texto"], "🫰 100,00")
+        self.assertEqual(r["evento"]["precio_texto"], "USDT 100,00")
         self.assertEqual(r["evento"]["aforo"], 2)
         self.assertEqual([p["pct"] for p in r["evento"]["premios"]], [70, 20, 10])
 
@@ -921,7 +921,7 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertEqual(r["pais"], "VE")
         self.assertEqual(r["moneda"], "USD")
-        self.assertEqual(r["simbolo"], "🫰")
+        self.assertEqual(r["simbolo"], "USDT")
         self.assertEqual(r["metodo_pago"]["id"], "paypal")
 
     def test_la_cabecera_de_pais_cambia_la_moneda(self):
@@ -930,7 +930,7 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(r["pais"], "CO")
         # El país cambia el idioma, pero el dinero es siempre el dólar.
         self.assertEqual(r["moneda"], "USD")
-        self.assertEqual(r["simbolo"], "🫰")
+        self.assertEqual(r["simbolo"], "USDT")
         self.assertEqual(r["metodo_pago"]["id"], "paypal")
 
     def test_el_idioma_detecta_el_pais(self):
@@ -946,7 +946,7 @@ class ServidorTest(unittest.TestCase):
     def test_los_importes_se_muestran_en_la_moneda_del_pais(self):
         estado, r = self.pedir("/api/config", cabeceras_extra={"X-Pais": "US"})
         self.assertEqual(estado, 200)
-        self.assertTrue(r["deposito_minimo_texto"].startswith("🫰"))
+        self.assertTrue(r["deposito_minimo_texto"].startswith("USDT"))
 
     def test_el_deposito_guarda_el_pais(self):
         token = self.usuario("ana@correo.com")
@@ -963,10 +963,10 @@ class ServidorTest(unittest.TestCase):
         estado, r = self.pedir("/api/admin/sala/editar",
                                {"sala": "sala-zulia", "precio": "3000,00"}, at)
         self.assertEqual(estado, 200)
-        self.assertEqual(r["sala"]["precio_texto"], "🫰 3.000,00")
+        self.assertEqual(r["sala"]["precio_texto"], "USDT 3.000,00")
         _, salas = self.pedir("/api/salas")
         zulia = [s for s in salas["salas"] if s["id"] == "sala-zulia"][0]
-        self.assertEqual(zulia["precio_texto"], "🫰 3.000,00")
+        self.assertEqual(zulia["precio_texto"], "USDT 3.000,00")
 
     def test_el_precio_nuevo_lo_paga_el_jugador(self):
         at = self.admin()
@@ -990,7 +990,7 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(estado, 403)
         _, salas = self.pedir("/api/salas")
         zulia = [s for s in salas["salas"] if s["id"] == "sala-zulia"][0]
-        self.assertEqual(zulia["precio_texto"], "🫰 10,00", "el precio no debió cambiar")
+        self.assertEqual(zulia["precio_texto"], "USDT 10,00", "el precio no debió cambiar")
 
     def test_un_precio_desmedido_se_rechaza(self):
         at = self.admin()
@@ -1033,7 +1033,7 @@ class ServidorTest(unittest.TestCase):
                                {"sala": "sala-ganar-desde-casa", "precio": "25,00",
                                 "tipo_juego": "diagonal"}, at)
         self.assertEqual(estado, 200)
-        self.assertEqual(r["sala"]["precio_texto"], "🫰 25,00")
+        self.assertEqual(r["sala"]["precio_texto"], "USDT 25,00")
         self.assertEqual(r["sala"]["tipo_juego"], "diagonal")
 
     def test_el_precio_nuevo_de_trabajo_lo_paga_el_jugador(self):
@@ -1069,56 +1069,111 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(reparto["anfitrion"], 30)
         self.assertEqual(reparto["app"], 10)
 
-    # -- referidos --
+    # -- referidos: cartas gratis, sin dinero --
 
-    def test_referido_cobra_comision_al_ganar_el_ahijado(self):
-        """El camino real: padrino invita, el ahijado gana y el padrino cobra."""
-        padrino = self.usuario("padrino@correo.com")
-        _, r = self.pedir("/api/referidos", token=padrino)
-        codigo = r["codigo"]
-        self.assertTrue(codigo)
+    def _nuevo(self, correo, recarga=None, codigo_amigo=""):
+        datos = {"correo": correo, "clave": "miClaveSegura1"}
+        if codigo_amigo:
+            datos["codigo_amigo"] = codigo_amigo
+        self.pedir("/api/registro", datos)
+        _, d = self.pedir("/api/entrar", {"correo": correo, "clave": "miClaveSegura1"})
+        token = d["token"]
+        if recarga:
+            self.pedir("/api/recargar", {"correo": correo, "importe": recarga}, self.admin())
+        return token
 
-        # El ahijado se registra con el código del padrino y entra con plata.
-        self.pedir("/api/registro", {"correo": "ahijado@correo.com",
-                                     "clave": "miClaveSegura1", "codigo_amigo": codigo})
-        _, d = self.pedir("/api/entrar", {"correo": "ahijado@correo.com",
-                                          "clave": "miClaveSegura1"})
-        ahijado = d["token"]
-        self.pedir("/api/recargar", {"correo": "ahijado@correo.com", "importe": "5000,00"},
-                   self.admin())
+    def _pareja(self, padrino="padrino@correo.com", ahijado="ahijado@correo.com"):
+        token_padrino = self._nuevo(padrino)
+        _, r = self.pedir("/api/referidos", token=token_padrino)
+        token_ahijado = self._nuevo(ahijado, recarga="5000,00", codigo_amigo=r["codigo"])
+        return token_padrino, token_ahijado
 
-        # Juega en Nueva Esparta (diagonal, Bs 50 el cartón) y canta bingo.
+    def test_el_invitado_que_juega_pagando_regala_una_carta_al_padrino(self):
+        padrino, ahijado = self._pareja()
         _, c = self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
-        self.pedir("/api/bola", {"sala": "sala-nueva-esparta"}, ahijado)
-        self._marcar_patron("sala-nueva-esparta", c["carton"], "diagonal")
-        estado, res = self.pedir("/api/bingo", {"sala": "sala-nueva-esparta",
-                                                "carton": c["carton"]}, ahijado)
-        self.assertEqual(estado, 200, res)
-        self.assertGreater(res["app"], 0, "la app debió ganar algo en la partida")
 
-        # El padrino cobra el 10 % de la parte de la app.
-        _, s = self.pedir("/api/saldo", token=padrino)
-        esperado = res["app"] * 10 // 100
-        self.assertEqual(s["saldo"], esperado)
+        partida = self.juego._partida_de_sala("sala-nueva-esparta")
+        self.assertIn("padrino@correo.com", partida.jugadores())
+        cartones = partida.cartones_de("padrino@correo.com")
+        self.assertEqual(len(cartones), 1, "el padrino no recibió su carta gratis")
+        self.assertIn(cartones[0], partida.gratis)
+        self.assertIn(c["carton"], partida.cartones, "no es la misma partida del invitado")
+
+        # El incentivo no es dinero: nadie cobró ni tocó la billetera cripto.
+        self.assertEqual(self.juego.monedero.saldo("padrino@correo.com"), 0)
+        self.assertIsNone(self.juego.billeteras.de("padrino@correo.com"))
+        # Y la carta gratis no infla el bote: solo cuenta el cartón pagado.
+        self.assertEqual(self.juego.mesa.sala.bote(partida.id), partida.precio_carton)
+
+        _, rr = self.pedir("/api/referidos", token=padrino)
+        self.assertEqual(rr["cartones_gratis"], 1)
+        self.assertEqual(rr["detalle"][0]["invitado"], "ahijado@correo.com")
+
+    def test_una_sola_carta_gratis_por_invitado(self):
+        _, ahijado = self._pareja()
+        self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+        self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+        self.assertEqual(self.almacen.total_cartones_referido("padrino@correo.com"), 1)
+
+    def test_el_invitado_que_no_juega_no_regala_carta(self):
+        padrino, _ = self._pareja()
         _, rr = self.pedir("/api/referidos", token=padrino)
         self.assertEqual(rr["invitados"], 1)
-        self.assertEqual(rr["total"], esperado)
+        self.assertEqual(rr["cartones_gratis"], 0)
 
-    def test_el_padrino_no_cobra_si_el_ahijado_no_gana(self):
-        padrino = self.usuario("padrino2@correo.com")
-        _, r = self.pedir("/api/referidos", token=padrino)
-        self.pedir("/api/registro", {"correo": "ahijado2@correo.com",
-                                     "clave": "miClaveSegura1", "codigo_amigo": r["codigo"]})
-        _, d = self.pedir("/api/entrar", {"correo": "ahijado2@correo.com",
+    def test_el_invitado_sin_verificar_no_regala_carta(self):
+        _, ahijado = self._pareja()
+        self.almacen.marcar_verificado("ahijado@correo.com", False)
+        self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+        self.assertEqual(self.almacen.total_cartones_referido("padrino@correo.com"), 0)
+
+    def test_el_tope_diario_de_cartas_gratis(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"BINGO_REFERIDO_MAX_DIA": "1"}):
+            padrino, ahijado1 = self._pareja("tope@correo.com", "tope1@correo.com")
+            _, r = self.pedir("/api/referidos", token=padrino)
+            ahijado2 = self._nuevo("tope2@correo.com", recarga="5000,00",
+                                   codigo_amigo=r["codigo"])
+            self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado1)
+            self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado2)
+            self.assertEqual(self.almacen.total_cartones_referido("tope@correo.com"), 1)
+
+    def test_el_padrino_sin_jugar_no_cobra_hasta_jugar(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"BINGO_REFERIDO_EXIGE_PADRINO_ACTIVO": "1"}):
+            padrino, ahijado = self._pareja("nuevo@correo.com", "hijo@correo.com")
+            self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+            self.assertEqual(self.almacen.total_cartones_referido("nuevo@correo.com"), 0)
+            # El padrino juega una vez; a partir de ahí sí cobra la carta.
+            self.pedir("/api/recargar", {"correo": "nuevo@correo.com",
+                                         "importe": "5000,00"}, self.admin())
+            self.pedir("/api/carton", {"sala": "sala-amazonas"}, padrino)
+            self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+            self.assertEqual(self.almacen.total_cartones_referido("nuevo@correo.com"), 1)
+
+    def test_el_enlace_de_invitacion_tambien_regala_carta(self):
+        token = self.usuario("jefa@correo.com")
+        _, inv = self.pedir("/api/invitacion", token=token)
+        self.pedir("/api/registro", {"correo": "nueva@correo.com",
+                                     "clave": "miClaveSegura1",
+                                     "codigo_invitacion": inv["codigo"]})
+        _, d = self.pedir("/api/entrar", {"correo": "nueva@correo.com",
                                           "clave": "miClaveSegura1"})
         ahijado = d["token"]
-        self.pedir("/api/recargar", {"correo": "ahijado2@correo.com", "importe": "5000,00"},
-                   self.admin())
-        # Compra cartón y saca una bola, pero no canta: no hay comisión.
+        self.pedir("/api/recargar", {"correo": "nueva@correo.com",
+                                     "importe": "5000,00"}, self.admin())
         self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
-        self.pedir("/api/bola", {"sala": "sala-nueva-esparta"}, ahijado)
-        _, s = self.pedir("/api/saldo", token=padrino)
-        self.assertEqual(s["saldo"], 0)
+        self.assertEqual(self.almacen.total_cartones_referido("jefa@correo.com"), 1)
+
+    def test_el_admin_ve_las_cartas_gratis(self):
+        _, ahijado = self._pareja()
+        self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
+        estado, panel = self.pedir("/api/admin/referidos", token=self.admin())
+        self.assertEqual(estado, 200)
+        self.assertEqual(panel["total"], 1)
+        self.assertEqual(panel["cartones"][0]["padrino"], "padrino@correo.com")
+        self.assertEqual(panel["cartones"][0]["referido"], "ahijado@correo.com")
+        self.assertIn("max_por_dia", panel)
 
     def test_un_codigo_de_amigo_que_no_existe_se_rechaza(self):
         estado, r = self.pedir("/api/registro", {"correo": "tarde@correo.com",
@@ -1126,32 +1181,6 @@ class ServidorTest(unittest.TestCase):
                                                  "codigo_amigo": "NOEXISTE"})
         self.assertEqual(estado, 400)
         self.assertIn("código", r["error"].lower())
-
-    def test_el_admin_ve_los_referidos_pagados(self):
-        padrino = self.usuario("padrino3@correo.com")
-        _, r = self.pedir("/api/referidos", token=padrino)
-        self.pedir("/api/registro", {"correo": "ahijado3@correo.com",
-                                     "clave": "miClaveSegura1", "codigo_amigo": r["codigo"]})
-        _, d = self.pedir("/api/entrar", {"correo": "ahijado3@correo.com",
-                                          "clave": "miClaveSegura1"})
-        ahijado = d["token"]
-        self.pedir("/api/recargar", {"correo": "ahijado3@correo.com", "importe": "5000,00"},
-                   self.admin())
-        _, c = self.pedir("/api/carton", {"sala": "sala-nueva-esparta"}, ahijado)
-        self.pedir("/api/bola", {"sala": "sala-nueva-esparta"}, ahijado)
-        self._marcar_patron("sala-nueva-esparta", c["carton"], "diagonal")
-        self.pedir("/api/bingo", {"sala": "sala-nueva-esparta", "carton": c["carton"]}, ahijado)
-
-        estado, panel = self.pedir("/api/admin/referidos", token=self.admin())
-        self.assertEqual(estado, 200)
-        self.assertEqual(len(panel["referidos"]), 1)
-        self.assertEqual(panel["referidos"][0]["padrino"], "padrino3@correo.com")
-        self.assertEqual(panel["pct"], 10)
-        # La economía por país es una lista, no un objeto: si no, la tabla del
-        # panel de referidos sale siempre vacía.
-        self.assertIsInstance(panel["economia_pais"], list)
-        if panel["economia_pais"]:
-            self.assertIn("app_texto", panel["economia_pais"][0])
 
     def test_el_panel_de_referidos_es_solo_para_admin(self):
         token = self.usuario("curioso@correo.com")
@@ -1174,7 +1203,7 @@ class ServidorTest(unittest.TestCase):
         self.assertIn("app_trabajo", claves)
         self.assertTrue(r["auditoria"]["sin_duplicados"])
         self.assertEqual(r["auditoria"]["avisos"], [])
-        self.assertTrue(r["totales"]["app_total_texto"].startswith("🫰"))
+        self.assertTrue(r["totales"]["app_total_texto"].startswith("USDT"))
 
     def test_el_panel_de_admin_trae_la_ventana_de_cobros(self):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.puerto}/admin", timeout=10) as r:

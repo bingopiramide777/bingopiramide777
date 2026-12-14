@@ -288,6 +288,9 @@ a { color: inherit; }
 .invitacion-enlace {
   font-size: .82rem; letter-spacing: 0; word-break: break-all; color: var(--texto-suave) !important;
 }
+.referido-enlace {
+  font-size: .82rem; letter-spacing: 0; word-break: break-all; color: var(--texto-suave) !important;
+}
 .tarjeta-invitacion__pie {
   margin: .9rem 0 0; font-size: .84rem; color: var(--texto-suave); line-height: 1.5;
 }

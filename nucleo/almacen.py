@@ -47,6 +47,18 @@ CREATE TABLE IF NOT EXISTS referidos (
 );
 CREATE INDEX IF NOT EXISTS idx_referidos_padrino ON referidos(padrino, cuando);
 
+CREATE TABLE IF NOT EXISTS cartones_referido (
+    id       TEXT PRIMARY KEY,
+    partida  TEXT NOT NULL,
+    padrino  TEXT NOT NULL,
+    referido TEXT NOT NULL,
+    carton   TEXT NOT NULL,
+    cuando   REAL NOT NULL,
+    UNIQUE(referido)
+);
+CREATE INDEX IF NOT EXISTS idx_cartones_referido_padrino
+    ON cartones_referido(padrino, cuando);
+
 CREATE TABLE IF NOT EXISTS cuentas (
     correo   TEXT PRIMARY KEY,
     centimos INTEGER NOT NULL DEFAULT 0 CHECK (centimos >= 0)
@@ -385,10 +397,64 @@ class Almacen:
         """Los correos que entraron a la sala de trabajo con el código de `quien`.
 
         Va por la columna `invitado_por`, que es del código de invitación (sala de
-        trabajo), no del de amigo: así los referidos y la captación no se mezclan.
+        trabajo). Ese enlace también cuenta como referido para la carta gratis.
         """
         return [f["correo"] for f in self._todos(
             "SELECT correo FROM usuarios WHERE invitado_por = ? ORDER BY creado", (quien,))]
+
+    # -- cartas gratis por referidos (incentivo sin dinero) --
+
+    def anotar_carton_referido(self, id_: str, partida: str, padrino: str,
+                               referido: str, carton: str, cuando: float) -> bool:
+        """Apunta la carta gratis de un padrino. False si ese invitado ya tuvo la suya.
+
+        El índice único por `referido` es el freno anti-abuso: una cuenta invitada
+        solo puede generar UNA carta gratis en toda su vida, aunque juegue mil veces.
+        """
+        with self.transaccion() as c:
+            cur = c.execute(
+                "INSERT OR IGNORE INTO cartones_referido"
+                " (id, partida, padrino, referido, carton, cuando) VALUES (?,?,?,?,?,?)",
+                (id_, partida, padrino, referido, carton, cuando))
+            return cur.rowcount > 0
+
+    def borrar_carton_referido(self, id_: str) -> None:
+        with self.transaccion() as c:
+            c.execute("DELETE FROM cartones_referido WHERE id = ?", (id_,))
+
+    def carton_referido_de(self, referido: str) -> sqlite3.Row | None:
+        return self._uno("SELECT * FROM cartones_referido WHERE referido = ?", (referido,))
+
+    def cartones_referido_de(self, padrino: str, limite: int = 200) -> list[sqlite3.Row]:
+        return self._todos(
+            "SELECT * FROM cartones_referido WHERE padrino = ?"
+            " ORDER BY cuando DESC LIMIT ?", (padrino, limite))
+
+    def total_cartones_referido(self, padrino: str) -> int:
+        fila = self._uno(
+            "SELECT COUNT(*) AS t FROM cartones_referido WHERE padrino = ?", (padrino,))
+        return int(fila["t"]) if fila else 0
+
+    def cartones_referido_hoy(self, padrino: str, desde: float) -> int:
+        fila = self._uno(
+            "SELECT COUNT(*) AS t FROM cartones_referido"
+            " WHERE padrino = ? AND cuando >= ?", (padrino, desde))
+        return int(fila["t"]) if fila else 0
+
+    def cartones_referido(self, limite: int = 500) -> list[sqlite3.Row]:
+        return self._todos(
+            "SELECT * FROM cartones_referido ORDER BY cuando DESC LIMIT ?", (limite,))
+
+    def cartones_gratis_de_partida(self, partida: str) -> set[str]:
+        """Los ids de las cartas regaladas de una partida (para no contarlas en el bote)."""
+        return {f["carton"] for f in self._todos(
+            "SELECT carton FROM cartones_referido WHERE partida = ?", (partida,))}
+
+    def ha_pagado_alguna_vez(self, correo: str) -> bool:
+        """¿Ese jugador compró alguna vez un cartón pagado?"""
+        return self._uno(
+            "SELECT 1 FROM movimientos WHERE correo = ? AND tipo = 'apuesta' LIMIT 1",
+            ((correo or "").strip().lower(),)) is not None
 
     def guardar_pregunta(self, correo: str, pregunta: str, respuesta_huella: str) -> None:
         with self.transaccion() as c:

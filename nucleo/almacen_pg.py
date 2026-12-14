@@ -59,6 +59,18 @@ CREATE TABLE IF NOT EXISTS referidos (
 );
 CREATE INDEX IF NOT EXISTS idx_referidos_padrino ON referidos(padrino, cuando);
 
+CREATE TABLE IF NOT EXISTS cartones_referido (
+    id       TEXT PRIMARY KEY,
+    partida  TEXT NOT NULL,
+    padrino  TEXT NOT NULL,
+    referido TEXT NOT NULL,
+    carton   TEXT NOT NULL,
+    cuando   DOUBLE PRECISION NOT NULL,
+    UNIQUE(referido)
+);
+CREATE INDEX IF NOT EXISTS idx_cartones_referido_padrino
+    ON cartones_referido(padrino, cuando);
+
 CREATE TABLE IF NOT EXISTS cuentas (
     correo   TEXT PRIMARY KEY,
     centimos BIGINT NOT NULL DEFAULT 0 CHECK (centimos >= 0)

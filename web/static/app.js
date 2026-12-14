@@ -11,8 +11,8 @@ let automarcar = false;        // marca solo las bolas que salgan
 let cuentaAtras = null;        // temporizador de la cuenta atrás de la partida
 
 /* --- país y moneda --- */
-// La app sirve a varios países. El país activo decide la moneda que se muestra
-// y el método de cobro. Se recuerda la elección y, si no hay, la detecta el
+// La app sirve a varios países. El país activo decide cómo se muestra la moneda
+// (USDT) y el método de cobro. Se recuerda la elección y, si no hay, la detecta el
 // servidor por el idioma o por IP.
 const CLAVE_PAIS = "bp777_pais";
 let paisActual = localStorage.getItem(CLAVE_PAIS) || "";
@@ -25,10 +25,10 @@ let catalogoPaises = [];       // todos los países soportados
 // en dólares. Las funciones t() y el selector viven en i18n.js.
 
 function simboloMoneda() {
-  return (paisInfo && paisInfo.currencySymbol) || "🫰";
+  return (paisInfo && paisInfo.currencySymbol) || "USDT";
 }
 
-/* Nombre de la moneda para los textos. Siempre el dólar, en el idioma elegido. */
+/* Nombre de la moneda para los textos. Siempre USDT. */
 function nombreMoneda() {
   return t("moneda.nombre");
 }
@@ -84,7 +84,7 @@ function pintarCarton(destino, numeros, marcados = []) {
       if (esLibre) {
         celda.classList.add("celda--libre");
         // El centro libre lleva el emblema de la app; si no cargara, queda la estrella.
-        celda.innerHTML = '<img class="celda__logo" src="/emblema.svg" alt="' + t("mesa.libre") + '">';
+        celda.innerHTML = '<img class="celda__logo" src="/logo-bingo-777-nuevo.jpg" alt="' + t("mesa.libre") + '">';
       } else {
         celda.textContent = numeros[f][c];
       }
@@ -288,7 +288,7 @@ function abrirAcceso(modo) {
       <label>${t("acceso.correo")}<input type="email" name="correo" required placeholder="${t("acceso.correo_ph")}" autocomplete="email"></label>
       <label>${t("acceso.clave")}<input type="password" name="clave" required minlength="8" placeholder="••••••••" autocomplete="new-password"></label>
       <label>${t("acceso.codigo_amigo")}<input type="text" name="codigo_amigo" maxlength="10" placeholder="${t("acceso.codigo_amigo_ph")}" style="text-transform:uppercase"></label>
-      <label>${t("acceso.codigo_invitacion")}<input type="text" name="codigo_invitacion" maxlength="12" placeholder="${t("acceso.codigo_invitacion_ph")}" style="text-transform:uppercase"></label>
+      <input type="hidden" name="codigo_invitacion">
       <label>${t("acceso.pregunta")}
         <select name="pregunta"><option value="">${t("acceso.sin_pregunta")}</option></select>
       </label>
@@ -570,6 +570,38 @@ let salasDisponibles = [];
 let topeSalaActual = 0;
 let salaInvitada = "";
 
+const SALAS_DESTACADAS = ["Mérida", "Carabobo", "Zulia", "Nueva Esparta"];
+
+function pintarSalasDestacadas() {
+  const caja = $("#salas-destacadas");
+  if (!caja) return;
+  const porNombre = new Map(salasDisponibles.map((s) => [s.nombre, s]));
+  const elegidas = SALAS_DESTACADAS.map((n) => porNombre.get(n)).filter(Boolean);
+  caja.innerHTML = elegidas.map((s) => {
+    const destacada = s.nombre === "Zulia";
+    return `<article class="lobby__card${destacada ? " lobby__card--destacada" : ""}" data-sala="${s.id}">
+      <header class="lobby__card-cabecera">
+        <h3>${s.nombre}</h3>
+        <span class="lobby__precio">${s.precio_texto}</span>
+      </header>
+      <p class="lobby__modo">${nombreModo(s.modo)}</p>
+      <div class="lobby__detalle">
+        <span>${t("lobby.juego")}</span>
+        <strong>${s.tipo_juego_texto || nombreModo(s.modo)}</strong>
+      </div>
+      <button class="boton boton--principal" type="button" data-sala="${s.id}">${t("lobby.entrar", { sala: s.nombre })}</button>
+    </article>`;
+  }).join("");
+  caja.querySelectorAll("button[data-sala]").forEach((b) =>
+    (b.onclick = async () => {
+      await entrarASala(b.dataset.sala);
+      const destino = document.getElementById("jugar");
+      if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  const vivo = $("#lobby-en-vivo");
+  if (vivo) vivo.textContent = t("lobby.en_vivo", { n: salasDisponibles.length });
+}
+
 async function cargarSalas() {
   const caja = $("#lista-salas");
   if (!caja) return;
@@ -606,6 +638,7 @@ async function cargarSalas() {
       (b.onclick = () => entrarASala(b.dataset.sala)));
     const evento = salasDisponibles.find((s) => s.es_evento);
     pintarEvento(evento ? evento.id : "");
+    pintarSalasDestacadas();
     // Enlace exclusivo: ?sala=<id> entra directo a esa sala, aunque sea privada
     // (las privadas no salen en el listado; el id es el secreto del enlace).
     const invitada = new URLSearchParams(location.search).get("sala");
@@ -896,10 +929,22 @@ function pintarBolas(bolas) {
 }
 
 async function refrescarSaldo() {
-  if (!token) { $("#saldo").textContent = formatear(0); return; }
+  const linea = $("#cartas-gratis-linea");
+  if (!token) {
+    $("#saldo").textContent = formatear(0);
+    if (linea) linea.hidden = true;
+    return;
+  }
   try {
     const s = await get("/api/saldo");
     $("#saldo").textContent = s.saldo_texto;
+    // Las cartas gratis por referidos no son dinero: se muestran aparte y no
+    // cambian el saldo ni la billetera.
+    if (linea) {
+      const n = Number(s.cartones_gratis || 0);
+      linea.hidden = n <= 0;
+      linea.textContent = t("mesa.cartas_gratis", { n });
+    }
   } catch (err) { /* sin sesión válida */ }
 }
 
@@ -940,7 +985,6 @@ function refrescarTodo() {
   refrescarDepositos();
   refrescarBilletera();
   cargarMisSalas();
-  cargarInvitacion();
   cargarReferidos();
   cargarEstadisticas();
   cargarTorneo();
@@ -1230,75 +1274,56 @@ function conectarBilletera() {
   };
 }
 
-/* --- tarjeta de invitación a la sala de trabajo --- */
-
-// El enlace de registro lleva el código de invitación: quien se registre con él
-// entra a la sala de trabajo como invitado de quien lo comparte.
-function enlaceDeInvitacion(codigo) {
-  return `${location.origin}${location.pathname}?invitacion=${encodeURIComponent(codigo)}#registro`;
-}
-
-async function cargarInvitacion() {
-  const caja = $("#tarjeta-invitacion");
-  if (!caja) return;
-  const codigo = $("#invitacion-codigo");
-  const enlace = $("#invitacion-enlace");
-  const pie = $("#invitacion-pie");
-  const pastilla = $("#invitacion-pastilla");
-  const nombre = $("#invitacion-sala-nombre");
-  if (!token) {
-    if (codigo) codigo.textContent = "—";
-    if (enlace) enlace.textContent = "—";
-    if (pie) pie.textContent = t("invitacion.entra");
-    if (pastilla) pastilla.textContent = "—";
-    return;
-  }
-  try {
-    const r = await get("/api/invitacion");
-    if (codigo) codigo.textContent = r.codigo || "—";
-    if (nombre) nombre.textContent = r.sala_nombre || "";
-    const url = enlaceDeInvitacion(r.codigo);
-    if (enlace) enlace.textContent = url;
-    if (pastilla) pastilla.textContent = t("invitacion.pastilla", { n: r.invitados });
-    if (pie) pie.textContent = t("invitacion.pie", {
-      premio: r.premio_pct, anfitrion: r.anfitrion_pct, app: r.app_pct,
-      invitados: r.invitados,
-    });
-  } catch (err) { /* sin sesión */ }
-}
-
 /* --- referidos: invita y gana --- */
 
 async function cargarReferidos() {
   const caja = $("#tabla-referidos");
   if (!caja) return;
   const codigo = $("#referidos-codigo");
+  const enlace = $("#referidos-enlace");
   const pie = $("#referidos-pie");
   const pastilla = $("#referidos-pastilla");
+  const reglaPadrino = $("#referidos-regla-padrino");
   if (!token) {
     if (codigo) codigo.textContent = "—";
+    if (enlace) enlace.textContent = "—";
     if (pie) pie.textContent = t("referidos.entra");
+    if (reglaPadrino) reglaPadrino.hidden = true;
     caja.innerHTML = "";
     return;
   }
   try {
     const r = await get("/api/referidos");
     if (codigo) codigo.textContent = r.codigo || "—";
-    if (pastilla) pastilla.textContent = r.total_texto;
+    if (enlace) enlace.textContent = r.codigo
+      ? `${location.origin}${location.pathname}?amigo=${encodeURIComponent(r.codigo)}#registro`
+      : "—";
+    if (pastilla) pastilla.textContent = t("referidos.pastilla", { n: r.cartones_gratis || 0 });
     if (pie) pie.textContent = t("referidos.pie", {
-      pct: r.pct, invitados: r.invitados, total: r.total_texto,
+      invitados: r.invitados, cartones: r.cartones_gratis || 0, max: r.max_por_dia,
     });
+    if (reglaPadrino) {
+      reglaPadrino.hidden = !r.exige_padrino_activo;
+      reglaPadrino.textContent = t("referidos.regla_padrino");
+    }
     if (!r.detalle.length) {
-      caja.innerHTML = `<p class="ayuda">${t("referidos.sin_comisiones")}</p>`;
+      caja.innerHTML = `<p class="ayuda">${t("referidos.sin_cartas")}</p>`;
       return;
     }
     caja.innerHTML = `
       <div class="tabla-scroll"><table class="tabla">
-        <thead><tr><th>${t("referidos.tabla_amigo")}</th><th>${t("referidos.tabla_monto")}</th></tr></thead>
+        <thead><tr><th>${t("referidos.tabla_amigo")}</th><th>${t("referidos.tabla_partida")}</th><th>${t("referidos.tabla_cuando")}</th></tr></thead>
         <tbody>${r.detalle.map((d) => `
-          <tr><td>${d.invitado}</td><td><strong>${d.texto}</strong></td></tr>`).join("")}
+          <tr><td>${d.invitado}</td><td>${d.partida}</td><td>${formatearFecha(d.cuando)}</td></tr>`).join("")}
         </tbody></table></div>`;
   } catch (err) { /* sin sesión */ }
+}
+
+function formatearFecha(cuando) {
+  if (!cuando) return "—";
+  try {
+    return new Date(cuando * 1000).toLocaleString(localeDeIdioma());
+  } catch (err) { return "—"; }
 }
 
 /* --- estadísticas del jugador --- */
@@ -1445,27 +1470,15 @@ function conectarBotones() {
     }
   };
 
-  const copiarInvitacion = $("#btn-copiar-invitacion");
-  if (copiarInvitacion) copiarInvitacion.onclick = async () => {
+  const copiarEnlace = $("#btn-copiar-enlace-referido");
+  if (copiarEnlace) copiarEnlace.onclick = async () => {
     if (!token) return abrirAcceso("entrar");
-    const codigo = $("#invitacion-codigo").textContent.trim();
-    try {
-      await navigator.clipboard.writeText(codigo);
-      avisar(t("invitacion.codigo_copiado"), "bien");
-    } catch (err) {
-      prompt(t("invitacion.copiar_manual"), codigo);
-    }
-  };
-
-  const copiarEnlaceInvitacion = $("#btn-copiar-enlace-invitacion");
-  if (copiarEnlaceInvitacion) copiarEnlaceInvitacion.onclick = async () => {
-    if (!token) return abrirAcceso("entrar");
-    const enlace = $("#invitacion-enlace").textContent.trim();
+    const enlace = $("#referidos-enlace").textContent.trim();
     try {
       await navigator.clipboard.writeText(enlace);
-      avisar(t("invitacion.enlace_copiado"), "bien");
+      avisar(t("referidos.enlace_copiado"), "bien");
     } catch (err) {
-      prompt(t("invitacion.copiar_manual"), enlace);
+      prompt(t("referidos.copiar_enlace_manual"), enlace);
     }
   };
 
@@ -1783,7 +1796,7 @@ function pintarSelectorPais() {
   caja.innerHTML = `
     <select id="select-pais" aria-label="${t("pais.etiqueta")}">
       ${catalogoPaises.map((p) => `<option value="${p.code}"
-        ${p.code === paisActual ? "selected" : ""}>${p.flag} ${nombrePais(p.code, p.name)} 🫰</option>`).join("")}
+        ${p.code === paisActual ? "selected" : ""}>${p.flag} ${nombrePais(p.code, p.name)} USDT</option>`).join("")}
     </select>`;
   $("#select-pais").onchange = (e) => cambiarPais(e.target.value);
   pintarTextosMoneda();
@@ -2001,17 +2014,23 @@ if (formTrabajo) {
   $("#trabajo-cerrar").onclick = () => ($("#dialogo-trabajo").hidden = true);
 }
 comprobarSesion().then(refrescarTodo);
-// El enlace de una tarjeta de invitación trae ?invitacion=<código>: se abre el
-// registro con el código ya puesto. El ancla #registro abre el registro a secas.
+// Los enlaces de referido traen ?amigo=<código> y los viejos ?invitacion=<código>:
+// se abre el registro con el código ya puesto. #registro abre el registro a secas.
 (function arrancarInvitacion() {
-  const codigo = new URLSearchParams(location.search).get("invitacion") || "";
+  const params = new URLSearchParams(location.search);
+  const amigo = params.get("amigo") || "";
+  const invitacion = params.get("invitacion") || "";
   const quiereRegistrar = location.hash === "#registro";
-  if (!codigo && !quiereRegistrar) return;
+  if (!amigo && !invitacion && !quiereRegistrar) return;
   if (token) return;   // ya hay sesión: no se le molesta con el registro
   abrirAcceso("registrar");
-  if (codigo) {
+  if (amigo) {
+    const campo = $("#form-acceso [name=codigo_amigo]");
+    if (campo) campo.value = amigo.toUpperCase();
+  }
+  if (invitacion) {
     const campo = $("#form-acceso [name=codigo_invitacion]");
-    if (campo) campo.value = codigo.toUpperCase();
+    if (campo) campo.value = invitacion.toUpperCase();
   }
 })();
 setInterval(refrescarPartida, 5000);
