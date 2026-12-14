@@ -1002,7 +1002,8 @@ class Manejador(BaseHTTPRequestHandler):
                         "token": sesion.token,
                         "nombre": datos_jugador["nombre"],
                         "foto_url": datos_jugador["foto_url"],
-                        "admin": self.juego.usuarios.es_admin(jugador)})
+                        "admin": self.juego.usuarios.es_admin(jugador)},
+                       cabeceras={"Set-Cookie": self._cookie_sesion(sesion.token)})
             return
 
         if ruta == "/api/foto":

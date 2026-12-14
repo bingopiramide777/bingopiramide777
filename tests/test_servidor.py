@@ -1358,6 +1358,14 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(s["correo"], "recuperar@correo.com")
         self.assertEqual(s["token"], token)
 
+    def test_la_sesion_refresca_la_cookie(self):
+        token = self.usuario("refrescar@correo.com")
+        estado, _, cabeceras = self.pedir("/api/sesion", token=token,
+                                          devolver_cabeceras=True)
+        self.assertEqual(estado, 200)
+        self.assertIn(f"bp777_token={token}", cabeceras.get("Set-Cookie"))
+        self.assertIn("Max-Age=315360000", cabeceras.get("Set-Cookie"))
+
     def test_la_cookie_no_sirve_para_el_resto_de_la_api(self):
         token = self.usuario("solo-cookie@correo.com")
         estado, _ = self.pedir(
