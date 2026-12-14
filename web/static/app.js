@@ -18,6 +18,7 @@ const CLAVE_PAIS = "bp777_pais";
 let paisActual = localStorage.getItem(CLAVE_PAIS) || "";
 let paisInfo = null;           // { code, name, currency, currencySymbol, locale, flag }
 let catalogoPaises = [];       // todos los países soportados
+let geoInfo = null;            // { pais, region, ciudad, zona } detectado por IP
 
 /* --- idioma --- */
 // El idioma va aparte del país: el país decide la moneda y el cobro; el idioma,
@@ -1779,13 +1780,14 @@ async function cargarPaises() {
     const cat = await get("/api/paises");
     catalogoPaises = cat.paises || [];
     // Si el jugador no ha elegido país, se adopta el que detectó el servidor
-    // (por idioma o IP); así los importes salen en la moneda correcta.
+    // (por IP o por idioma); así los importes salen en la moneda correcta.
     if (!paisActual) paisActual = cat.pais_actual || cat.pais_por_defecto || "VE";
     // Si el país guardado ya no existe, se vuelve al de por defecto.
     if (!catalogoPaises.some((p) => p.code === paisActual)) {
       paisActual = cat.pais_por_defecto || "VE";
     }
     paisInfo = catalogoPaises.find((p) => p.code === paisActual) || catalogoPaises[0] || null;
+    try { geoInfo = await get("/api/geo"); } catch (err) { geoInfo = null; }
     pintarSelectorPais();
   } catch (err) { /* sin catálogo se queda en dólares */ }
 }
@@ -1798,7 +1800,11 @@ function pintarSelectorPais() {
       ${catalogoPaises.map((p) => `<option value="${p.code}"
         ${p.code === paisActual ? "selected" : ""}>${p.flag} ${nombrePais(p.code, p.name)} USDT</option>`).join("")}
     </select>`;
-  $("#select-pais").onchange = (e) => cambiarPais(e.target.value);
+  const selector = $("#select-pais");
+  selector.onchange = (e) => cambiarPais(e.target.value);
+  selector.title = geoInfo && geoInfo.region && geoInfo.pais === paisActual
+    ? `${t("pais.etiqueta")} · ${geoInfo.region}`
+    : t("pais.etiqueta");
   pintarTextosMoneda();
 }
 
@@ -1855,8 +1861,18 @@ async function cargarIdiomas() {
   if (!idiomaActual) idiomaActual = detectarIdioma();
   try {
     const cat = await get("/api/idiomas");
+    // Si el jugador no ha elegido idioma, se usa el que detectó el servidor
+    // (navegador o país de la IP); si ya eligió, su elección manda.
+    const guardado = localStorage.getItem(CLAVE_IDIOMA);
+    const valido = guardado && IDIOMAS.some((i) => i.code === guardado);
+    if (!valido) {
+      if (guardado) localStorage.removeItem(CLAVE_IDIOMA);
+      const servidor = cat.idioma_actual;
+      idiomaActual = (servidor && IDIOMAS.some((i) => i.code === servidor))
+        ? servidor : detectarIdioma();
+    }
     idiomaInfo = (cat.idiomas || []).find((i) => i.code === idiomaActual) || null;
-  } catch (err) { /* sin catálogo se queda el español */ }
+  } catch (err) { /* sin catálogo se queda el idioma local */ }
   pintarSelectorIdioma();
 }
 
@@ -1966,8 +1982,9 @@ conectarPortada();
 // Primero el idioma (los textos), luego el país (la moneda), y al final las
 // salas: así los importes ya salen en la moneda del país y en su idioma.
 idiomaActual = idiomaActual || detectarIdioma();
-aplicarIdioma();
-cargarIdiomas().then(() => cargarPaises()).then(() => { cargarConfigRetiro(); cargarSalas(); });
+cargarIdiomas()
+  .then(() => { aplicarIdioma(); return cargarPaises(); })
+  .then(() => { cargarConfigRetiro(); cargarSalas(); });
 const formSala = $("#form-sala");
 if (formSala) {
   const selectPuestos = $("#select-puestos");

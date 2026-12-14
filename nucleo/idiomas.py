@@ -57,6 +57,51 @@ PREFIJOS: dict[str, str] = {
     "id": "id", "tr": "tr",
 }
 
+# Idioma principal de cada país para cuando el navegador no pide ninguno de los
+# que hablamos. Los países que no están aquí usan inglés como idioma
+# internacional; sin país, se queda el español.
+IDIOMA_POR_PAIS: dict[str, str] = {
+    # Español
+    "ES": "es", "MX": "es", "AR": "es", "CO": "es", "CL": "es", "PE": "es",
+    "VE": "es", "EC": "es", "BO": "es", "PY": "es", "UY": "es", "CR": "es",
+    "PA": "es", "DO": "es", "GT": "es", "HN": "es", "SV": "es", "NI": "es",
+    "CU": "es", "PR": "es", "GQ": "es",
+    # English
+    "US": "en", "GB": "en", "CA": "en", "AU": "en", "NZ": "en", "IE": "en",
+    "ZA": "en", "SG": "en", "NG": "en", "KE": "en", "GH": "en", "PH": "en",
+    "MY": "en",
+    # Chinese
+    "CN": "zh", "TW": "zh", "HK": "zh", "MO": "zh",
+    # Portuguese
+    "BR": "pt", "PT": "pt", "AO": "pt", "MZ": "pt", "CV": "pt", "GW": "pt",
+    "ST": "pt", "TL": "pt",
+    # French
+    "FR": "fr", "BE": "fr", "LU": "fr", "MC": "fr", "SN": "fr", "CI": "fr",
+    "CM": "fr", "ML": "fr", "BF": "fr", "NE": "fr", "TG": "fr", "BJ": "fr",
+    "GA": "fr", "CG": "fr", "CD": "fr", "MG": "fr", "HT": "fr",
+    # German
+    "DE": "de", "AT": "de", "CH": "de", "LI": "de",
+    # Italian
+    "IT": "it", "SM": "it", "VA": "it",
+    # Russian
+    "RU": "ru", "BY": "ru", "KZ": "ru", "KG": "ru",
+    # Arabic
+    "SA": "ar", "AE": "ar", "EG": "ar", "DZ": "ar", "MA": "ar", "TN": "ar",
+    "LY": "ar", "SD": "ar", "JO": "ar", "LB": "ar", "SY": "ar", "IQ": "ar",
+    "KW": "ar", "QA": "ar", "BH": "ar", "OM": "ar", "YE": "ar", "PS": "ar",
+    "MR": "ar",
+    # Hindi
+    "IN": "hi",
+    # Japanese
+    "JP": "ja",
+    # Korean
+    "KR": "ko", "KP": "ko",
+    # Indonesian
+    "ID": "id",
+    # Turkish
+    "TR": "tr",
+}
+
 
 def idioma(code: str | None) -> Idioma | None:
     if not code:
@@ -75,19 +120,29 @@ def locale_de(code: str | None) -> str:
     return i.locale
 
 
-def detectar(accept_language: str | None) -> str:
-    """Elige el mejor idioma para una cabecera Accept-Language.
+def idioma_para_pais(code: str | None) -> str | None:
+    """Idioma principal del país, o ``None`` si no hay uno declarado."""
+    if not code:
+        return None
+    return IDIOMA_POR_PAIS.get(str(code).strip().upper())
 
-    Se respeta el orden de preferencia del navegador y se cae al idioma por
-    defecto cuando no se reconoce ninguno.
+
+def detectar(accept_language: str | None, pais: str | None = None) -> str:
+    """Elige el mejor idioma para una cabecera Accept-Language y un país.
+
+    Primero se respeta el orden de preferencia del navegador. Si no pide ninguno
+    de los idiomas que hablamos, se usa el idioma principal del país detectado
+    por IP. Los países sin idioma declarado usan inglés como idioma
+    internacional; sin país, se queda el español.
     """
-    if not accept_language:
-        return IDIOMA_POR_DEFECTO
-    for trozo in accept_language.split(","):
-        etiqueta = trozo.split(";")[0].strip().lower()
-        base = etiqueta.split("-")[0]
-        if base in PREFIJOS:
-            return PREFIJOS[base]
+    if accept_language:
+        for trozo in accept_language.split(","):
+            etiqueta = trozo.split(";")[0].strip().lower()
+            base = etiqueta.split("-")[0]
+            if base in PREFIJOS:
+                return PREFIJOS[base]
+    if pais:
+        return idioma_para_pais(pais) or "en"
     return IDIOMA_POR_DEFECTO
 
 

@@ -938,6 +938,41 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertEqual(r["pais"], "CO")
 
+    def test_la_ip_detecta_el_pais(self):
+        from unittest.mock import patch
+
+        with patch("nucleo.geo.geolocalizar", return_value={
+                "pais": "BR", "region": "São Paulo", "ciudad": "São Paulo",
+                "zona": "America/Sao_Paulo"}):
+            estado, r = self.pedir("/api/config",
+                                   cabeceras_extra={"X-Forwarded-For": "8.8.8.8"})
+        self.assertEqual(estado, 200)
+        self.assertEqual(r["pais"], "BR")
+
+    def test_la_ip_detecta_el_idioma_si_el_navegador_no_ayuda(self):
+        from unittest.mock import patch
+
+        with patch("nucleo.geo.geolocalizar", return_value={
+                "pais": "BR", "region": "São Paulo", "ciudad": "São Paulo",
+                "zona": "America/Sao_Paulo"}):
+            estado, r = self.pedir("/api/idiomas", cabeceras_extra={
+                "X-Forwarded-For": "8.8.8.8", "Accept-Language": "th-TH"})
+        self.assertEqual(estado, 200)
+        self.assertEqual(r["idioma_actual"], "pt")
+
+    def test_api_geo_devuelve_region_e_idioma(self):
+        from unittest.mock import patch
+
+        with patch("nucleo.geo.geolocalizar", return_value={
+                "pais": "JP", "region": "Tokyo", "ciudad": "Tokyo",
+                "zona": "Asia/Tokyo"}):
+            estado, r = self.pedir("/api/geo",
+                                   cabeceras_extra={"X-Forwarded-For": "8.8.8.8"})
+        self.assertEqual(estado, 200)
+        self.assertEqual(r["pais"], "JP")
+        self.assertEqual(r["region"], "Tokyo")
+        self.assertEqual(r["idioma"], "ja")
+
     def test_un_pais_desconocido_cae_en_venezuela(self):
         estado, r = self.pedir("/api/config", cabeceras_extra={"X-Pais": "ZZ"})
         self.assertEqual(estado, 200)

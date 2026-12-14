@@ -767,20 +767,28 @@ class Manejador(BaseHTTPRequestHandler):
         sesion = self.juego.usuarios.sesion(self._token())
         return sesion.correo if sesion else None
 
-    def _fijar_pais(self, datos: dict | None = None) -> str:
-        """Averigua el país de la petición: cuerpo > cabecera > idioma > por defecto.
+    def _fijar_pais(self, datos: dict | None = None, ruta: str = "") -> str:
+        """Averigua el país: cuerpo > cabecera > IP > idioma > por defecto.
 
-        El frontend manda el país elegido (o el detectado por IP) para que la app
-        muestre la moneda y el método de cobro correctos. Si no llega ninguno,
-        vale Venezuela.
+        El frontend manda el país elegido para que la app muestre la moneda y el
+        método de cobro correctos. Si no llega, se mira la IP del cliente (Render
+        pone ``X-Forwarded-For``) y, como último recurso, ``Accept-Language``. Si
+        tampoco hay nada, vale Venezuela.
+
+        La consulta de IP solo se hace en la portada y en los catálogos: el resto
+        de la API ya recibe ``X-Pais`` del navegador y así no se gasta una
+        consulta externa por cada jugada.
         """
-        from nucleo import paises
+        from nucleo import geo, paises
 
         candidato = ""
         if isinstance(datos, dict) and datos.get("pais"):
             candidato = str(datos["pais"])
         if not candidato:
             candidato = self.headers.get("X-Pais") or self.headers.get("X-Country") or ""
+        if not candidato and (not ruta or ruta in (
+                "/", "/api/paises", "/api/idiomas", "/api/geo", "/api/config")):
+            candidato = geo.pais_de_ip(geo.ip_de(self.headers)) or ""
         if not candidato:
             idioma = (self.headers.get("Accept-Language") or "").lower()
             if idioma.startswith("es-co"):
@@ -908,7 +916,7 @@ class Manejador(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         ruta = urlparse(self.path).path
-        self._fijar_pais()
+        self._fijar_pais(ruta=ruta)
 
         if ruta == "/api/salud":
             self._json({"estado": "bien", "servicio": "Bingo Pirámide 777"})
@@ -1116,11 +1124,24 @@ class Manejador(BaseHTTPRequestHandler):
             self._json(_paises.catalogo())
             return
 
+        if ruta == "/api/geo":
+            from nucleo import geo as _geo
+            datos_geo = _geo.geolocalizar(_geo.ip_de(self.headers)) or {}
+            pais = datos_geo.get("pais") or ""
+            self._json({
+                "pais": pais,
+                "region": datos_geo.get("region", ""),
+                "ciudad": datos_geo.get("ciudad", ""),
+                "zona": datos_geo.get("zona", ""),
+                "idioma": _geo.idioma_para_pais(pais) or "",
+            })
+            return
+
         if ruta == "/api/idiomas":
-            from nucleo import idiomas as _idiomas
+            from nucleo import idiomas as _idiomas, paises as _paises
             # El idioma se detecta igual que el país: lo elegido manda; si no,
-            # lo que pide el navegador en Accept-Language.
-            elegido = _idiomas.detectar(self.headers.get("Accept-Language"))
+            # el navegador; si no, el idioma principal del país detectado por IP.
+            elegido = _idiomas.detectar(self.headers.get("Accept-Language"), _paises.pais_actual())
             self._json({**_idiomas.catalogo(), "idioma_actual": elegido})
             return
 
@@ -1405,7 +1426,7 @@ class Manejador(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         ruta = urlparse(self.path).path
         datos = self._leer_json()
-        self._fijar_pais(datos)
+        self._fijar_pais(datos, ruta=ruta)
 
         if ruta == "/api/mining/voucher":
             contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
