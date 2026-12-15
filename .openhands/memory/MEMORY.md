@@ -265,3 +265,16 @@ fue avisado. "Pirámide" en un producto financiero tiene mala connotación.
   Para hacer lo mismo habría que portar todo el sistema de minería.
 - **Recashea**: repo vacío. **taktak-brave-web**: solo README.
   **GuardianCraft-IA `main`**: TAK TAK (TTC), sin blockchain.
+
+## Validación institucional en MetaMask (2026-12-15)
+- Página `web/static/validacion-institucional.html`, live en
+  `https://bingopiramide777-3w7x.onrender.com/validacion-institucional.html`
+  (commit `6425416`). Deep link MetaMask y QR incluidos.
+- Conecta MetaMask, exige Polygon 137 y la cartera institucional
+  `0xb8AE095350e8B141204b4bD61894be08EFed54fc` (dueña de BGP y GCC).
+- Lee ambos contratos (BGP `0x9d83...`, GCC `0xf95B...`) y firma EIP-712
+  `InstitutionalAttestation(institution,bgpContract,gccContract,chainId,purpose,nonce,deadline)`
+  con dominio `BingoPiramide777`/`1`/137. No envía transacción ni cobra gas.
+- Genera certificado JSON con dominio, tipos, mensaje, digest y firma para que
+  terceros lo verifiquen. No es KYC legal, ni MetaMask Institutional (MMI), ni
+  la verificación de token de PolygonScan/BscScan.
