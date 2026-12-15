@@ -100,6 +100,7 @@ class ServidorTest(unittest.TestCase):
         self.assertIn("MiningClaim", html)
         self.assertIn("0xb8AE095350e8B141204b4bD61894be08EFed54fc", html)
         self.assertIn("claimMiningReward", html)
+        self.assertIn("Abrir en MetaMask", html)
 
     def test_el_panel_tiene_boton_para_volver_al_juego(self):
         # El panel es otra página: en el móvil, sin este botón la única salida
