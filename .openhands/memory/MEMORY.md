@@ -206,6 +206,27 @@ El usuario trabaja desde el teléfono. Botones ≥44 px, `font-size:16px` en inp
   dan "Bad credentials". Hace falta un PAT fine-grained de `bingopiramide777` con
   *Contents: read and write*.
 
+## Minería BGP on-chain: validación EIP-712 (2026-12-14)
+- Contrato desplegado en Polygon (137): `0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0`.
+  `owner` = `reportSigner` = `0xb8AE095350e8B141204b4bD61894be08EFed54fc`; no está pausado.
+- El contrato **no** usa `keccak256(abi.encode(chainId, contrato, ...))`: usa **EIP-712**
+  `MiningClaim(address user,bytes32 reportHash,uint256 relayUnits,uint256 storeUnits,
+  uint256 uptimeUnits,uint256 callUnits,uint256 reputationUnits,uint256 deadline)` con
+  dominio `BingoPiramide777` / versión `1`. Typehash del vale:
+  `0xce0e0610f5c408b61390054f5545b194a117387548b01346e048d614906ffc66`; domainSeparator:
+  `0xb8727fdae9ff7a7355fdb6d050045b1010a76cf5399a86c52de52ab51e332e62`.
+- `nucleo/mineria.py` corregido a EIP-712; `nucleo/firmas.py` añade
+  `verificar_digest_evm`; `/api/mining/config` valida que la clave derive la dirección
+  esperada (`REPORT_SIGNER_ADDRESS` u `OWNER_ADDRESS`) y `/api/mining/voucher` rechaza
+  una clave ajena. Commit local **`b9f314f`** (aún sin empujar).
+- `scripts/verify.js` valida contra el bytecode real sin gastar gas: con
+  `REPORT_SIGNER_KEY` firma con el oráculo real; sin ella usa un *state override*
+  temporal de `reportSigner` y comprueba que la firma buena se acepta y la ajena se
+  rechaza (`firma invalida`). `rewardFor(3,2,100,4,5)` = `186000000000000000` (186 × 10¹⁵).
+- **Falta**: `REPORT_SIGNER_KEY` (clave privada de `0xb8AE...`) en Render para firmar
+  como el oráculo real, y empujar `b9f314f` con un PAT de `bingopiramide777`. Sin eso,
+  `/api/mining/config` responde `configured: false` y `/api/mining/voucher` da 503.
+
 ## Pendiente / avisos
 Falta pasarela de pago real, verificación de identidad en retiros, límite de
 recargas y HTTPS. En Venezuela las apuestas requieren autorización: el usuario
