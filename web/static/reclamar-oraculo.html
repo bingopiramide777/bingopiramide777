@@ -319,8 +319,11 @@
   });
 
   updateDiag();
-  if (injected()) { connect(); }
-  else { setEstado("Pulsa «Conectar MetaMask» o «Abrir en MetaMask»."); }
+  if (injected()) {
+    setEstado("MetaMask detectado. Pulsa «Conectar MetaMask».");
+  } else {
+    setEstado("Pulsa «Abrir en MetaMask» si estás en el móvil, o instala la extensión en escritorio.");
+  }
 })();
 </script>
 </body>
