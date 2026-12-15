@@ -971,13 +971,24 @@ class Manejador(BaseHTTPRequestHandler):
         if ruta == "/api/mining/config":
             contrato = (os.environ.get("MINING_CONTRACT") or "").strip()
             clave = (os.environ.get("REPORT_SIGNER_KEY") or "").strip()
+            esperado = (os.environ.get("REPORT_SIGNER_ADDRESS")
+                        or os.environ.get("OWNER_ADDRESS") or "").strip()
             chain = int(os.environ.get("CHAIN_ID") or "137")
             from nucleo import mineria
+            firmante = ""
+            if clave:
+                try:
+                    firmante = mineria.direccion_de_clave(clave)
+                except ValueError:
+                    firmante = ""
+            coincide = not esperado or (firmante and firmante.lower() == esperado.lower())
             self._json({
-                "configured": bool(contrato and clave),
+                "configured": bool(contrato and clave and firmante and coincide),
                 "chainId": chain,
                 "contract": contrato,
                 "symbol": "BGP",
+                "signer": firmante,
+                "expectedSigner": esperado,
                 "weights": mineria.PESOS,
                 "rewardFactor": str(mineria.REWARD_FACTOR),
             })
@@ -1466,6 +1477,16 @@ class Manejador(BaseHTTPRequestHandler):
                 return
             from nucleo import mineria
             from nucleo.firmas import ErrorDeBilletera, detectar_red
+            esperado = (os.environ.get("REPORT_SIGNER_ADDRESS")
+                        or os.environ.get("OWNER_ADDRESS") or "").strip()
+            try:
+                firmante = mineria.direccion_de_clave(clave)
+            except ValueError:
+                self._error("La clave del oráculo no es válida.", 503)
+                return
+            if esperado and firmante.lower() != esperado.lower():
+                self._error("La clave del oráculo no corresponde al reportSigner.", 503)
+                return
             user = (datos.get("user") or "").strip()
             try:
                 if detectar_red(user) != "evm":

@@ -1,10 +1,14 @@
 """Relé de minería BGP: firma "vales" con la clave del oráculo (secp256k1).
 
-El contrato `bingopiramide777.sol` NO se fía de las unidades que manda el cliente:
-solo paga si la firma ECDSA corresponde a `reportSigner`. Aquí se construye el
-digest EXACTAMENTE igual que el contrato (mismo orden y tipos) y se firma con la
-clave privada del oráculo, que vive solo en el servidor (variable de entorno
-REPORT_SIGNER_KEY). Nunca se manda la clave al navegador.
+El contrato desplegado NO se fía de las unidades que manda el cliente: solo paga
+si la firma ECDSA corresponde a `reportSigner`. El vale usa EIP-712:
+
+    domain = "BingoPiramide777", version "1", chainId y contrato
+    struct = MiningClaim(user, reportHash, relay, store, uptime, call, reputation, deadline)
+
+Aquí se construye el mismo digest que el contrato y se firma con la clave privada
+del oráculo, que vive solo en el servidor (REPORT_SIGNER_KEY). Nunca se manda la
+clave al navegador.
 """
 
 from __future__ import annotations
@@ -22,6 +26,18 @@ from .firmas import (
 # Pesos idénticos a los del contrato y del frontend.
 PESOS = {"relay": 5, "store": 8, "uptime": 1, "call": 10, "reputation": 3}
 REWARD_FACTOR = 10 ** 15  # 0.001 BGP por punto
+
+# EIP-712 del contrato desplegado (los hashes están comprobados contra la cadena).
+NOMBRE_DOMINIO = "BingoPiramide777"
+VERSION_DOMINIO = "1"
+TIPO_DOMINIO = keccak256(
+    b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)")
+HASH_NOMBRE = keccak256(NOMBRE_DOMINIO.encode())
+HASH_VERSION = keccak256(VERSION_DOMINIO.encode())
+TIPO_VALE = keccak256(
+    b"MiningClaim(address user,bytes32 reportHash,uint256 relayUnits,"
+    b"uint256 storeUnits,uint256 uptimeUnits,uint256 callUnits,"
+    b"uint256 reputationUnits,uint256 deadline)")
 
 
 def score_de(unidades: dict) -> int:
@@ -58,12 +74,22 @@ def _palabra_bytes32(hexstr: str) -> bytes:
     return bytes.fromhex(s).rjust(32, b"\x00")
 
 
-def digest_voucher(chain_id: int, contract: str, user: str, report_hash: str,
-                   unidades: dict, deadline: int) -> bytes:
-    """Digest keccak256(abi.encode(...)) idéntico al del contrato."""
-    datos = b"".join([
+def domain_separator(chain_id: int, contract: str) -> bytes:
+    """Separador EIP-712 del contrato desplegado."""
+    return keccak256(b"".join([
+        _palabra_bytes32(TIPO_DOMINIO.hex()),
+        _palabra_bytes32(HASH_NOMBRE.hex()),
+        _palabra_bytes32(HASH_VERSION.hex()),
         _palabra_uint(chain_id),
         _palabra_direccion(contract),
+    ]))
+
+
+def digest_voucher(chain_id: int, contract: str, user: str, report_hash: str,
+                   unidades: dict, deadline: int) -> bytes:
+    """Digest EIP-712 que espera `claimMiningReward` en el contrato desplegado."""
+    estructura = keccak256(b"".join([
+        _palabra_bytes32(TIPO_VALE.hex()),
         _palabra_direccion(user),
         _palabra_bytes32(report_hash),
         _palabra_uint(unidades.get("relay", 0)),
@@ -72,8 +98,8 @@ def digest_voucher(chain_id: int, contract: str, user: str, report_hash: str,
         _palabra_uint(unidades.get("call", 0)),
         _palabra_uint(unidades.get("reputation", 0)),
         _palabra_uint(deadline),
-    ])
-    return keccak256(datos)
+    ]))
+    return keccak256(b"\x19\x01" + domain_separator(chain_id, contract) + estructura)
 
 
 def direccion_de_clave(clave_hex: str) -> str:

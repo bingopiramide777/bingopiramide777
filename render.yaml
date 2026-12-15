@@ -65,6 +65,19 @@ services:
       # El padrino debe haber jugado al menos una partida pagada antes de cobrar.
       - key: BINGO_REFERIDO_EXIGE_PADRINO_ACTIVO
         value: "1"
+      # Minería BGP on-chain: el contrato desplegado y la clave del oráculo.
+      # REPORT_SIGNER_KEY es la clave privada de la cuenta reportSigner
+      # (0xb8AE095350e8B141204b4bD61894be08EFed54fc). No se escribe en el repo.
+      - key: CHAIN_ID
+        value: "137"
+      - key: MINING_CONTRACT
+        value: "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0"
+      - key: RPC_URL
+        value: "https://polygon-bor-rpc.publicnode.com"
+      - key: VOUCHER_TTL_SECONDS
+        value: "600"
+      - key: REPORT_SIGNER_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: IA_PROVEEDOR

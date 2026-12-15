@@ -1598,6 +1598,49 @@ class ServidorTest(unittest.TestCase):
         token = self.usuario("ana@correo.com")
         self.assertEqual(self.pedir("/api/admin/enlace-billetera", token=token)[0], 403)
 
+    def test_el_vale_de_mineria_es_eip712(self):
+        from unittest.mock import patch
+        from nucleo import mineria
+        from nucleo.firmas import verificar_digest_evm
+
+        clave = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
+        direccion = mineria.direccion_de_clave(clave)
+        unidades = {"relay": 3, "store": 2, "uptime": 100, "call": 4, "reputation": 5}
+        with patch.dict(os.environ, {
+                "MINING_CONTRACT": "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0",
+                "REPORT_SIGNER_KEY": clave, "CHAIN_ID": "137",
+                "REPORT_SIGNER_ADDRESS": direccion}):
+            estado, vale = self.pedir("/api/mining/voucher", {
+                "user": "0x" + "33" * 20, "peerId": "prueba-eip712",
+                "relay": 3, "store": 2, "uptime": 100, "call": 4, "reputation": 5})
+        self.assertEqual(estado, 200)
+        self.assertEqual(vale["units"], unidades)
+        digest = mineria.digest_voucher(
+            137, vale["contract"], vale["user"], vale["reportHash"],
+            vale["units"], vale["deadline"])
+        self.assertTrue(verificar_digest_evm(
+            direccion, digest, bytes.fromhex(vale["signature"][2:])))
+
+    def test_el_vale_de_mineria_exige_la_clave_del_oraculo(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {
+                "MINING_CONTRACT": "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0",
+                "REPORT_SIGNER_KEY": ""}):
+            estado, _ = self.pedir("/api/mining/voucher", {
+                "user": "0x" + "33" * 20, "relay": 1})
+        self.assertEqual(estado, 503)
+
+    def test_el_vale_de_mineria_rechaza_una_clave_ajena(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {
+                "MINING_CONTRACT": "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0",
+                "REPORT_SIGNER_KEY":
+                    "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
+                "REPORT_SIGNER_ADDRESS": "0x" + "44" * 20}):
+            estado, _ = self.pedir("/api/mining/voucher", {
+                "user": "0x" + "33" * 20, "relay": 1})
+        self.assertEqual(estado, 503)
+
 
 if __name__ == "__main__":
     unittest.main()

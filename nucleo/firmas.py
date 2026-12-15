@@ -193,12 +193,15 @@ def mensaje_evm(mensaje: str) -> bytes:
     return b"\x19Ethereum Signed Message:\n" + str(len(cuerpo)).encode() + cuerpo
 
 
-def verificar_evm(direccion: str, mensaje: str, firma: bytes) -> bool:
+def verificar_digest_evm(direccion: str, digest: bytes, firma: bytes) -> bool:
+    """Verifica una firma ECDSA sobre un digest de 32 bytes ya calculado."""
+    if len(digest) != 32:
+        raise ErrorDeBilletera("El digest de Ethereum debe tener 32 bytes.")
     if len(firma) != 65:
         raise ErrorDeBilletera("La firma de Ethereum debe tener 65 bytes.")
     r = int.from_bytes(firma[:32], "big")
     s = int.from_bytes(firma[32:64], "big")
-    z = int.from_bytes(keccak256(mensaje_evm(mensaje)), "big")
+    z = int.from_bytes(digest, "big")
     # No se usa el byte "v": se prueban los dos posibles recid y se acepta el que
     # reconstruye la dirección pedida. Así vale con v=0/1 y con v=27/28.
     pedida = direccion.lower()
@@ -207,6 +210,10 @@ def verificar_evm(direccion: str, mensaje: str, firma: bytes) -> bool:
         if pub is not None and _direccion_evm(pub).lower() == pedida:
             return True
     return False
+
+
+def verificar_evm(direccion: str, mensaje: str, firma: bytes) -> bool:
+    return verificar_digest_evm(direccion, keccak256(mensaje_evm(mensaje)), firma)
 
 
 # --- ed25519 (Solana) ------------------------------------------------------
