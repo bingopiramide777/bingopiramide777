@@ -964,7 +964,7 @@ async function refrescarSaldo() {
     // cambian el saldo ni la billetera.
     if (linea) {
       const n = Number(s.cartones_gratis || 0);
-      linea.hidden = n <= 0;
+      linea.hidden = false;
       linea.textContent = t("mesa.cartas_gratis", { n });
     }
   } catch (err) { /* sin sesión válida */ }
@@ -1306,16 +1306,21 @@ async function cargarReferidos() {
   const pie = $("#referidos-pie");
   const pastilla = $("#referidos-pastilla");
   const reglaPadrino = $("#referidos-regla-padrino");
+  const tarjetaBilletera = $("#billetera-referidos");
+  const cartasBilletera = $("#billetera-cartas-gratis");
   if (!token) {
     if (codigo) codigo.textContent = "—";
     if (enlace) enlace.textContent = "—";
     if (pie) pie.textContent = t("referidos.entra");
     if (reglaPadrino) reglaPadrino.hidden = true;
+    if (tarjetaBilletera) tarjetaBilletera.hidden = true;
     caja.innerHTML = "";
     return;
   }
   try {
     const r = await get("/api/referidos");
+    if (tarjetaBilletera) tarjetaBilletera.hidden = false;
+    if (cartasBilletera) cartasBilletera.textContent = String(r.cartones_gratis || 0);
     if (codigo) codigo.textContent = r.codigo || "—";
     if (enlace) enlace.textContent = r.codigo
       ? `${location.origin}${location.pathname}?amigo=${encodeURIComponent(r.codigo)}#registro`

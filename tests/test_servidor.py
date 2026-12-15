@@ -86,6 +86,7 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(r.status, 200)
         self.assertIn("BINGO", html)
         self.assertIn("Somos la pepa del queso", html)
+        self.assertIn("billetera-cartas-gratis", html)
 
     def test_el_panel_de_admin_se_sirve(self):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.puerto}/admin", timeout=10) as r:
