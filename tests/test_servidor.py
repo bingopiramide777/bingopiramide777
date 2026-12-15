@@ -93,6 +93,14 @@ class ServidorTest(unittest.TestCase):
         self.assertEqual(r.status, 200)
         self.assertIn("administración", html.lower())
 
+    def test_la_pagina_del_oraculo_se_sirve(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.puerto}/reclamar-oraculo.html", timeout=10) as r:
+            html = r.read().decode()
+        self.assertEqual(r.status, 200)
+        self.assertIn("MiningClaim", html)
+        self.assertIn("0xb8AE095350e8B141204b4bD61894be08EFed54fc", html)
+        self.assertIn("claimMiningReward", html)
+
     def test_el_panel_tiene_boton_para_volver_al_juego(self):
         # El panel es otra página: en el móvil, sin este botón la única salida
         # era la flecha del navegador (y a veces cierra la app).
