@@ -189,6 +189,7 @@
     provider: null,
     signer: null,
     cuenta: "",
+    red: "",
     datos: null,
     atestacion: null
   };
@@ -225,7 +226,7 @@
   function actualizarDiag() {
     var partes = ["MetaMask: " + (injected() ? "detectado" : "no detectado"),
                   "ethers: " + (window.ethers ? "cargado" : "no cargado"),
-                  "Red: " + (estado.provider ? "—" : "—")];
+                  "Red: " + (estado.red || "—")];
     $("diag").textContent = partes.join(" · ");
   }
   function cargarEthers() {
@@ -309,6 +310,7 @@
       estado.provider = new ethers.BrowserProvider(window.ethereum);
       estado.signer = await estado.provider.getSigner();
       var net = await estado.provider.getNetwork();
+      estado.red = net.chainId.toString();
       $("cuenta").textContent = estado.cuenta || "—";
       $("red").textContent = net.chainId === 137n ? "Polygon (137) ✓" : "Red " + net.chainId.toString();
       actualizarDiag();
