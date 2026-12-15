@@ -249,3 +249,19 @@ fue avisado. "Pirámide" en un producto financiero tiene mala connotación.
   PolygonScan es `Token.sol` (OpenZeppelin EIP712, dominio `BingoPiramide777`/`1`).
 - `/api/mining/config` sigue `configured:false` porque falta `REPORT_SIGNER_KEY` en Render;
   la página MetaMask funciona sin esa variable.
+
+## Auditoría de otros repos (2026-12-15)
+- **GuardianCraft** (rama `guardiancraft-ia` + servicio Render `guardiancraft-ia`,
+  `https://guardiancraft-ia.onrender.com`): ya tiene el mismo flujo.
+  Contrato GCC `0xf95BC83D3892D39B85E1b347638F46b9eBff2910`; `reportSigner`
+  `0x042F47fD790B8B6Ee1097fc72045FbF2EC5A7087`; dominio EIP-712
+  `GuardianCraft Coin`/`1`/137; tipo `MiningReport` (mismos campos que BGP).
+  El backend (`/api/mining/config`) está `configured:true` y
+  `/api/mining/voucher` firma vales de 65 bytes que recuperan `0x042f...`.
+  `eth_call` de `claimMiningReward` con un vale real pasa. La app ya tiene
+  "Minar y cobrar GCC" con MetaMask. No hay que construir otra página.
+- **bingo777app**: solo tiene vista de lectura del token (WTK/BGP777) y
+  `polygon.py`; no tiene contrato, minería, voucher ni `claimMiningReward`.
+  Para hacer lo mismo habría que portar todo el sistema de minería.
+- **Recashea**: repo vacío. **taktak-brave-web**: solo README.
+  **GuardianCraft-IA `main`**: TAK TAK (TTC), sin blockchain.
