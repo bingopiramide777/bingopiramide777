@@ -27,6 +27,8 @@
   .pill.off{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--line)}
   .pill.bad{background:rgba(255,92,122,.12);color:var(--red);border-color:rgba(255,92,122,.4)}
   a{color:var(--gold)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem;font-weight:800;font-size:.95rem;text-decoration:none;color:var(--txt);background:transparent}
+  #diag{font-family:ui-monospace,monospace;font-size:.78rem;color:var(--muted);word-break:break-word;line-height:1.5}
   ol{padding-left:1.1rem;color:var(--muted);font-size:.86rem;line-height:1.55}
   code{font-family:ui-monospace,monospace;font-size:.78rem;color:var(--gold);word-break:break-all}
   .warn{border-color:rgba(255,92,122,.35);background:linear-gradient(160deg,#24131b,#160f14)}
@@ -36,6 +38,15 @@
 <div class="wrap">
   <h1>🎱 Reclamo del oráculo BGP</h1>
   <p class="sub">Esta página firma el vale <b>EIP-712</b> con tu MetaMask y manda el reclamo al contrato de Polygon. No pide ni guarda tu clave privada.</p>
+
+  <div class="card">
+    <p id="diag">Comprobando MetaMask y ethers…</p>
+    <div class="row">
+      <a class="btn" id="btn-metamask" href="https://metamask.app.link/dapp/bingopiramide777-3w7x.onrender.com/reclamar-oraculo.html">Abrir en MetaMask</a>
+      <button id="btn-retry" class="ghost">Reintentar</button>
+    </div>
+    <p class="muted" id="hint">En el móvil, usa «Abrir en MetaMask». En escritorio, abre esta página en un navegador con la extensión MetaMask.</p>
+  </div>
 
   <div class="card">
     <div class="row">
@@ -102,15 +113,47 @@
   var $ = function (id) { return document.getElementById(id); };
   var provider = null;
   var account = null;
-  var signer = null;
   var read = null;
   var contract = null;
+  var ethersLib = null;
 
+  function isMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); }
+  function injected() { return window.ethereum || null; }
   function short(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
   function setEstado(t) { $("estado").textContent = t; }
   function fmt(v, d) { try { return Number(ethers.formatUnits(v, d || 18)).toLocaleString("es-VE", { maximumFractionDigits: 4 }); } catch (e) { return String(v); } }
 
-  function injected() { return window.ethereum || null; }
+  function updateDiag(extra) {
+    var eth = injected() ? "detectado" : "no detectado";
+    var et = window.ethers ? "cargado" : "no cargado";
+    $("diag").textContent = "MetaMask: " + eth + " · ethers: " + et + " · Red: " + (extra || "—");
+  }
+
+  function loadEthers() {
+    if (window.ethers) return Promise.resolve(window.ethers);
+    if (ethersLib) return Promise.resolve(ethersLib);
+    return new Promise(function (res, rej) {
+      var urls = [
+        "https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js",
+        "https://unpkg.com/ethers@6.13.0/dist/ethers.umd.min.js"
+      ];
+      var i = 0;
+      function next() {
+        if (i >= urls.length) return rej(new Error("No se pudo cargar ethers. Revisa la conexión o un bloqueador de scripts."));
+        var s = document.createElement("script");
+        s.src = urls[i++];
+        s.onload = function () { if (window.ethers) { ethersLib = window.ethers; res(ethersLib); } else { next(); } };
+        s.onerror = next;
+        document.head.appendChild(s);
+      }
+      next();
+    });
+  }
+
+  function openMetaMask() {
+    var url = "https://metamask.app.link/dapp/" + location.host + location.pathname + location.search;
+    location.href = url;
+  }
 
   async function ensureChain() {
     var id = await provider.request({ method: "eth_chainId" });
@@ -131,32 +174,42 @@
   }
 
   async function connect() {
+    updateDiag();
     var prov = injected();
     if (!prov) {
-      setEstado("No veo MetaMask. Abre esta página dentro del navegador de MetaMask o instala la extensión.");
+      setEstado("No veo MetaMask en este navegador. En el móvil pulsa «Abrir en MetaMask»; en escritorio instala la extensión.");
+      if (isMobile()) {
+        setEstado("Abriendo MetaMask…");
+        setTimeout(openMetaMask, 500);
+      }
       return;
     }
     provider = prov;
     try {
+      await loadEthers();
       var cs = await provider.request({ method: "eth_requestAccounts" });
       account = cs[0];
       await ensureChain();
       var id = await provider.request({ method: "eth_chainId" });
-      $("net").textContent = "Red: Polygon " + (parseInt(id, 16) === CHAIN ? "(137) ✓" : "(cambia a 137)");
-      $("net").className = "pill" + (parseInt(id, 16) === CHAIN ? "" : " bad");
+      var ok = parseInt(id, 16) === CHAIN;
+      $("net").textContent = "Red: Polygon " + (ok ? "(137) ✓" : "(cambia a 137)");
+      $("net").className = "pill" + (ok ? "" : " bad");
       $("wallet").textContent = "Conectado: " + short(account);
       $("addr").textContent = account;
       $("btn-add").disabled = false;
+      read = new ethers.BrowserProvider(provider);
       await loadContract();
+      updateDiag(ok ? "137 ✓" : String(parseInt(id, 16)));
     } catch (e) {
       setEstado("Error al conectar: " + (e.shortMessage || e.message || e));
+      updateDiag();
     }
   }
 
   async function loadContract() {
-    var E = window.ethers;
-    read = new E.JsonRpcProvider(RPC, CHAIN);
-    contract = new E.Contract(CONTRACT, ABI, read);
+    await loadEthers();
+    if (!read) read = new ethers.BrowserProvider(provider);
+    contract = new ethers.Contract(CONTRACT, ABI, read);
     var oracle = await contract.reportSigner();
     var esOraculo = oracle.toLowerCase() === (account || "").toLowerCase();
     $("role").textContent = esOraculo ? "Oráculo: ✓ esta cartera" : "Oráculo: " + short(oracle) + " (no es esta cartera)";
@@ -168,19 +221,15 @@
     } else {
       setEstado("Cartera del oráculo conectada. Ya puedes firmar el vale.");
     }
-    try {
-      var dec = await contract.decimals();
-      var reward = await contract.rewardFor(UNITS.relay, UNITS.store, UNITS.uptime, UNITS.call, UNITS.reputation);
-      var pool = await contract.rewardPool();
-      var bal = await contract.balanceOf(account);
-      var pol = await provider.request({ method: "eth_getBalance", params: [account, "latest"] });
-      $("m-reward").textContent = fmt(reward, dec) + " BGP";
-      $("m-balance").textContent = fmt(bal, dec) + " BGP";
-      $("m-pool").textContent = fmt(pool, dec) + " BGP";
-      $("m-pol").textContent = fmt(BigInt(pol), 18) + " POL";
-    } catch (e) {
-      setEstado("No pude leer el contrato: " + (e.shortMessage || e.message || e));
-    }
+    var dec = await contract.decimals();
+    var reward = await contract.rewardFor(UNITS.relay, UNITS.store, UNITS.uptime, UNITS.call, UNITS.reputation);
+    var pool = await contract.rewardPool();
+    var bal = await contract.balanceOf(account);
+    var pol = await read.getBalance(account);
+    $("m-reward").textContent = fmt(reward, dec) + " BGP";
+    $("m-balance").textContent = fmt(bal, dec) + " BGP";
+    $("m-pool").textContent = fmt(pool, dec) + " BGP";
+    $("m-pol").textContent = fmt(pol, 18) + " POL";
   }
 
   function randomHash() {
@@ -193,9 +242,9 @@
     $("btn-claim").disabled = true;
     setEstado("Preparando el vale EIP-712…");
     try {
-      var E = window.ethers;
-      var bp = new E.BrowserProvider(provider);
-      signer = await bp.getSigner();
+      await loadEthers();
+      var bp = new ethers.BrowserProvider(provider);
+      var signer = await bp.getSigner();
       var dir = await signer.getAddress();
       var oracle = await contract.reportSigner();
       if (dir.toLowerCase() !== oracle.toLowerCase()) {
@@ -224,7 +273,7 @@
       setEstado("Firma 1 de 2: aprueba el vale en MetaMask…");
       var signature = await signer.signTypedData(domain, types, value);
       setEstado("Firma 2 de 2: confirma la transacción en MetaMask…");
-      var withSigner = new E.Contract(CONTRACT, ABI, signer);
+      var withSigner = new ethers.Contract(CONTRACT, ABI, signer);
       var tx = await withSigner.claimMiningReward(
         reportHash, UNITS.relay, UNITS.store, UNITS.uptime, UNITS.call, UNITS.reputation, deadline, signature
       );
@@ -243,9 +292,31 @@
   }
 
   $("btn-connect").onclick = connect;
-  $("btn-add").onclick = async function () { try { await ensureChain(); await loadContract(); } catch (e) { setEstado("Error: " + (e.shortMessage || e.message || e)); } };
+  $("btn-retry").onclick = function () {
+    if (!provider) { connect(); return; }
+    setEstado("Reintentando…");
+    loadContract().then(function () { updateDiag("137 ✓"); }).catch(function (e) {
+      setEstado("Error: " + (e.shortMessage || e.message || e));
+      updateDiag();
+    });
+  };
   $("btn-claim").onclick = claim;
-  if (injected()) connect();
+  $("btn-add").onclick = async function () {
+    try { await ensureChain(); await loadContract(); updateDiag("137 ✓"); }
+    catch (e) { setEstado("Error: " + (e.shortMessage || e.message || e)); }
+  };
+
+  if (window.ethereum && window.ethereum.on) {
+    window.ethereum.on("accountsChanged", function () { location.reload(); });
+    window.ethereum.on("chainChanged", function () { location.reload(); });
+  }
+  window.addEventListener("error", function (e) {
+    setEstado("Error de página: " + (e.message || e.error || e));
+  });
+
+  updateDiag();
+  if (injected()) { connect(); }
+  else { setEstado("Pulsa «Conectar MetaMask» o «Abrir en MetaMask»."); }
 })();
 </script>
 </body>
