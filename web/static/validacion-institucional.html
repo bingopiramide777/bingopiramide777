@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validación institucional — Bingo Pirámide 777</title>
+<style>
+  :root {
+    --fondo: #0b0a12;
+    --panel: #171425;
+    --panel2: #1f1a30;
+    --borde: #3a3152;
+    --texto: #f5f1ff;
+    --suave: #b9aed6;
+    --oro: #ffd34d;
+    --verde: #45e0a8;
+    --rojo: #ff6b7a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 1.2rem;
+    background: radial-gradient(1200px 600px at 20% -10%, #2a1740 0%, var(--fondo) 55%);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { margin: 0 0 .2rem; font-size: 1.55rem; }
+  h2 { margin: 0 0 .6rem; font-size: 1.05rem; }
+  .sub { margin: 0 0 1.2rem; color: var(--suave); }
+  .card {
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .row { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    border: 0;
+    border-radius: 12px;
+    padding: .7rem 1rem;
+    font-weight: 700;
+    background: var(--oro);
+    color: #1a1400;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .muted { color: var(--suave); font-size: .9rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; word-break: break-all; }
+  .kv { display: grid; grid-template-columns: 170px 1fr; gap: .3rem .8rem; }
+  .kv div:nth-child(odd) { color: var(--suave); }
+  .ok { color: var(--verde); }
+  .bad { color: var(--rojo); }
+  .pill {
+    display: inline-block;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    padding: .15rem .6rem;
+    font-size: .8rem;
+    color: var(--suave);
+  }
+  .cert {
+    border: 1px solid var(--verde);
+    background: rgba(69, 224, 168, .06);
+  }
+  .firma { background: #0e0c16; border: 1px solid var(--borde); border-radius: 10px; padding: .7rem; }
+  a { color: var(--oro); }
+  @media (max-width: 560px) {
+    .kv { grid-template-columns: 1fr; }
+    .kv div:nth-child(odd) { margin-top: .4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Validación institucional</h1>
+  <p class="sub">Prueba, con MetaMask y sin mover dinero, que la cartera institucional controla los contratos BGP777 y GCC en Polygon. Firma EIP-712: no cuesta gas y no envía ninguna transacción.</p>
+
+  <div class="card">
+    <div class="mono" id="diag">MetaMask: — · ethers: — · Red: —</div>
+    <div class="row" style="margin-top:.7rem">
+      <a class="btn" id="btn-metamask" href="https://metamask.app.link/dapp/bingopiramide777-3w7x.onrender.com/validacion-institucional.html">Abrir en MetaMask</a>
+      <button class="btn ghost" id="btn-connect">Conectar MetaMask</button>
+      <button class="btn ghost" id="btn-add">Añadir Polygon</button>
+    </div>
+    <p class="muted" id="hint">En el móvil abre esta página dentro de MetaMask. En escritorio necesitas la extensión MetaMask.</p>
+    <div style="text-align:center;margin-top:.7rem">
+      <img src="/validacion-institucional-qr.png" alt="QR para abrir en MetaMask" style="width:160px;height:160px;border-radius:12px;background:#fff;padding:6px">
+      <p class="muted">Escanea el QR con el móvil para abrirlo dentro de MetaMask.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Estado de la cartera</h2>
+    <div class="kv">
+      <div>Cartera conectada</div><div class="mono" id="cuenta">—</div>
+      <div>Red</div><div id="red">—</div>
+      <div>Cartera institucional esperada</div><div class="mono">0xb8AE095350e8B141204b4bD61894be08EFed54fc</div>
+      <div>Coincide</div><div id="coincide">—</div>
+    </div>
+    <p class="muted" id="estado">Pulsa «Conectar MetaMask».</p>
+  </div>
+
+  <div class="card">
+    <h2>Contratos</h2>
+    <div class="kv" id="bgp-datos">
+      <div>BGP777</div><div class="mono">0x9D83f357034ffC2E1A2Fc5632b9214811bF7E8F0</div>
+    </div>
+    <div class="kv" id="gcc-datos" style="margin-top:.8rem">
+      <div>GCC</div><div class="mono">0xf95BC83D3892D39B85E1b347638F46b9eBff2910</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Atestación EIP-712</h2>
+    <p class="muted">La firma dice: «Esta cartera institucional controla los contratos indicados en Polygon». No autoriza pagos, retiros ni transferencias.</p>
+    <div class="kv">
+      <div>Propósito</div><div id="proposito">Validación institucional de cartera y contratos BGP/GCC</div>
+      <div>Nonce</div><div class="mono" id="nonce">—</div>
+      <div>Caduca</div><div id="caduca">—</div>
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn" id="btn-firmar" disabled>Firmar validación (sin gas)</button>
+      <button class="btn ghost" id="btn-reintentar">Reintentar</button>
+    </div>
+    <p class="muted" id="mensaje">Conecta la cartera institucional para firmar.</p>
+  </div>
+
+  <div class="card cert" id="certificado" hidden>
+    <h2>Certificado de validación</h2>
+    <div class="kv" id="cert-datos"></div>
+    <p class="muted" style="margin-top:.6rem">Firma EIP-712</p>
+    <div class="firma mono" id="cert-firma"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="btn" id="btn-descargar">Descargar JSON</button>
+      <button class="btn ghost" id="btn-copiar">Copiar firma</button>
+    </div>
+    <p class="muted" id="cert-aviso">Guarda este JSON. Cualquiera puede verificar la firma con el dominio y los tipos incluidos.</p>
+  </div>
+
+  <p class="muted">Esta página no pide tu clave privada ni tu frase secreta. Solo abre MetaMask para leer la cuenta y firmar un mensaje EIP-712. La firma no cuesta gas ni mueve fondos.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var BGP = "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0";
+  var GCC = "0xf95BC83D3892D39B85E1b347638F46b9eBff2910";
+  var INSTITUCION = "0xb8AE095350e8B141204b4bD61894be08EFed54fc";
+  var CHAIN_ID = 137;
+  var PROPOSITO = "Validacion institucional de cartera y contratos BGP/GCC";
+  var ABI = [
+    "function name() view returns (string)",
+    "function symbol() view returns (string)",
+    "function decimals() view returns (uint8)",
+    "function totalSupply() view returns (uint256)",
+    "function owner() view returns (address)",
+    "function reportSigner() view returns (address)",
+    "function paused() view returns (bool)",
+    "function rewardPool() view returns (uint256)",
+    "function balanceOf(address) view returns (uint256)"
+  ];
+  var DOMINIO = { name: "BingoPiramide777", version: "1", chainId: CHAIN_ID, verifyingContract: BGP };
+  var TIPOS = {
+    InstitutionalAttestation: [
+      { name: "institution", type: "address" },
+      { name: "bgpContract", type: "address" },
+      { name: "gccContract", type: "address" },
+      { name: "chainId", type: "uint256" },
+      { name: "purpose", type: "string" },
+      { name: "nonce", type: "uint256" },
+      { name: "deadline", type: "uint256" }
+    ]
+  };
+
+  var estado = {
+    provider: null,
+    signer: null,
+    cuenta: "",
+    datos: null,
+    atestacion: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function injected() { return typeof window.ethereum !== "undefined"; }
+  function corto(a) { return a ? a.slice(0, 8) + "…" + a.slice(-6) : "—"; }
+  function fmt(v, d) {
+    if (v === undefined || v === null) return "—";
+    var n = BigInt(v.toString());
+    var base = 10n ** BigInt(d);
+    var entero = n / base;
+    var resto = (n % base).toString().padStart(d, "0").replace(/0+$/, "");
+    return entero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (resto ? "," + resto : "");
+  }
+  function setEstado(t, mal) {
+    var el = $("estado");
+    el.textContent = t;
+    el.className = mal ? "bad" : "";
+  }
+  function setMensaje(t, mal) {
+    var el = $("mensaje");
+    el.textContent = t;
+    el.className = mal ? "bad" : "";
+  }
+  function nonceAleatorio() {
+    var b = new Uint8Array(8);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (var i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+    var hex = "0x";
+    for (var j = 0; j < b.length; j++) hex += b[j].toString(16).padStart(2, "0");
+    return BigInt(hex).toString();
+  }
+  function actualizarDiag() {
+    var partes = ["MetaMask: " + (injected() ? "detectado" : "no detectado"),
+                  "ethers: " + (window.ethers ? "cargado" : "no cargado"),
+                  "Red: " + (estado.provider ? "—" : "—")];
+    $("diag").textContent = partes.join(" · ");
+  }
+  function cargarEthers() {
+    if (window.ethers) return Promise.resolve(window.ethers);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://unpkg.com/ethers@6.13.0/dist/ethers.umd.min.js";
+      s.onload = function () { resolve(window.ethers); };
+      s.onerror = function () { reject(new Error("No se pudo cargar ethers")); };
+      document.head.appendChild(s);
+    });
+  }
+  async function cambiarRed() {
+    if (!injected()) throw new Error("No hay MetaMask en este navegador.");
+    try {
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x89" }] });
+    } catch (e) {
+      if (e && (e.code === 4902 || e.code === -32603)) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: "0x89",
+            chainName: "Polygon Mainnet",
+            nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+            rpcUrls: ["https://polygon-bor-rpc.publicnode.com"],
+            blockExplorerUrls: ["https://polygonscan.com"]
+          }]
+        });
+      } else { throw e; }
+    }
+  }
+  async function leerContrato(address, ethers) {
+    var c = new ethers.Contract(address, ABI, estado.provider);
+    var r = await Promise.all([
+      c.name(), c.symbol(), c.decimals(), c.totalSupply(), c.owner(), c.reportSigner(), c.paused(), c.rewardPool(), c.balanceOf(INSTITUCION)
+    ]);
+    return {
+      address: address, name: r[0], symbol: r[1], decimals: Number(r[2]),
+      totalSupply: r[3].toString(), owner: r[4], reportSigner: r[5], paused: r[6],
+      rewardPool: r[7].toString(), balanceInstitucion: r[8].toString()
+    };
+  }
+  function pintarContrato(id, d) {
+    var el = $(id);
+    if (!el) return;
+    var filas = [
+      ["Nombre", d.name + " (" + d.symbol + ")"],
+      ["Contrato", d.address],
+      ["Dueño", d.owner],
+      ["Firmante del oráculo", d.reportSigner],
+      ["Suministro", fmt(d.totalSupply, d.decimals) + " " + d.symbol],
+      ["Fondo", fmt(d.rewardPool, d.decimals) + " " + d.symbol],
+      ["Saldo institución", fmt(d.balanceInstitucion, d.decimals) + " " + d.symbol],
+      ["Pausado", d.paused ? "Sí" : "No"]
+    ];
+    el.innerHTML = filas.map(function (f) {
+      return "<div>" + f[0] + "</div><div class=\"mono\">" + f[1] + "</div>";
+    }).join("");
+  }
+  async function cargarContratos() {
+    var ethers = await cargarEthers();
+    estado.datos = {
+      bgp: await leerContrato(BGP, ethers),
+      gcc: await leerContrato(GCC, ethers)
+    };
+    pintarContrato("bgp-datos", estado.datos.bgp);
+    pintarContrato("gcc-datos", estado.datos.gcc);
+    var esInstitucion = estado.cuenta && estado.cuenta.toLowerCase() === INSTITUCION.toLowerCase();
+    $("coincide").textContent = esInstitucion ? "Sí, es la cartera institucional" : "No";
+    $("coincide").className = esInstitucion ? "ok" : "bad";
+    $("btn-firmar").disabled = !esInstitucion;
+    if (!esInstitucion) setMensaje("Conecta la cartera institucional 0xb8AE…54fc para firmar.", true);
+  }
+  async function conectar() {
+    try {
+      if (!injected()) throw new Error("No hay MetaMask en este navegador. Usa «Abrir en MetaMask» en el móvil o instala la extensión.");
+      var ethers = await cargarEthers();
+      await cambiarRed();
+      var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      estado.cuenta = accounts && accounts[0] ? accounts[0] : "";
+      estado.provider = new ethers.BrowserProvider(window.ethereum);
+      estado.signer = await estado.provider.getSigner();
+      var net = await estado.provider.getNetwork();
+      $("cuenta").textContent = estado.cuenta || "—";
+      $("red").textContent = net.chainId === 137n ? "Polygon (137) ✓" : "Red " + net.chainId.toString();
+      actualizarDiag();
+      setEstado("Cartera conectada. Leyendo contratos…");
+      await cargarContratos();
+      setEstado("Listo. La firma es EIP-712 y no cuesta gas.");
+    } catch (e) {
+      setEstado("Error: " + (e && e.message ? e.message : e), true);
+    }
+  }
+  async function firmar() {
+    try {
+      if (!estado.signer) throw new Error("Conecta MetaMask primero.");
+      if (!estado.datos) throw new Error("Faltan los datos de los contratos.");
+      var ethers = await cargarEthers();
+      var nonce = nonceAleatorio();
+      var deadline = Math.floor(Date.now() / 1000) + 3600;
+      var valor = {
+        institution: estado.cuenta,
+        bgpContract: BGP,
+        gccContract: GCC,
+        chainId: CHAIN_ID,
+        purpose: PROPOSITO,
+        nonce: nonce,
+        deadline: deadline
+      };
+      setMensaje("Pide la firma en MetaMask…");
+      var firma = await estado.signer.signTypedData(DOMINIO, TIPOS, valor);
+      var recuperado = ethers.verifyTypedData(DOMINIO, TIPOS, valor, firma);
+      if (recuperado.toLowerCase() !== estado.cuenta.toLowerCase()) {
+        throw new Error("La firma no corresponde a la cartera conectada.");
+      }
+      var digest = ethers.TypedDataEncoder.hash(DOMINIO, TIPOS, valor);
+      estado.atestacion = {
+        schema: "bingopiramide777.institutional-attestation.v1",
+        generatedAt: new Date().toISOString(),
+        chainId: CHAIN_ID,
+        institution: estado.cuenta,
+        contracts: { bgp: estado.datos.bgp, gcc: estado.datos.gcc },
+        domain: DOMINIO,
+        types: TIPOS,
+        message: valor,
+        digest: digest,
+        signature: firma
+      };
+      $("nonce").textContent = nonce;
+      $("caduca").textContent = new Date(deadline * 1000).toLocaleString("es-VE");
+      $("cert-firma").textContent = firma;
+      var filas = [
+        ["Institución", estado.cuenta],
+        ["BGP777", BGP + " · " + estado.datos.bgp.name],
+        ["GCC", GCC + " · " + estado.datos.gcc.name],
+        ["Red", "Polygon (137)"],
+        ["Digest EIP-712", digest],
+        ["Firmado", new Date().toLocaleString("es-VE")]
+      ];
+      $("cert-datos").innerHTML = filas.map(function (f) {
+        return "<div>" + f[0] + "</div><div class=\"mono\">" + f[1] + "</div>";
+      }).join("");
+      $("certificado").hidden = false;
+      setMensaje("Validación firmada. Descarga el certificado JSON.", false);
+    } catch (e) {
+      setMensaje("Error al firmar: " + (e && e.message ? e.message : e), true);
+    }
+  }
+  function descargar() {
+    if (!estado.atestacion) return;
+    var blob = new Blob([JSON.stringify(estado.atestacion, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "validacion-institucional-bgp-gcc.json";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  async function copiar() {
+    if (!estado.atestacion) return;
+    try { await navigator.clipboard.writeText(estado.atestacion.signature); setMensaje("Firma copiada."); }
+    catch (e) { prompt("Copia la firma:", estado.atestacion.signature); }
+  }
+
+  $("btn-connect").addEventListener("click", conectar);
+  $("btn-add").addEventListener("click", async function () {
+    try { await cambiarRed(); setEstado("Red Polygon lista."); }
+    catch (e) { setEstado("Error al cambiar de red: " + (e && e.message ? e.message : e), true); }
+  });
+  $("btn-firmar").addEventListener("click", firmar);
+  $("btn-reintentar").addEventListener("click", conectar);
+  $("btn-descargar").addEventListener("click", descargar);
+  $("btn-copiar").addEventListener("click", copiar);
+
+  $("nonce").textContent = nonceAleatorio();
+  $("caduca").textContent = new Date((Math.floor(Date.now() / 1000) + 3600) * 1000).toLocaleString("es-VE");
+  actualizarDiag();
+  if (injected()) setEstado("MetaMask detectado. Pulsa «Conectar MetaMask».");
+  else setEstado("Pulsa «Abrir en MetaMask» si estás en el móvil, o instala la extensión en escritorio.");
+  window.addEventListener("error", function (e) {
+    setEstado("Error de página: " + (e.message || e.error || e), true);
+  });
+})();
+</script>
+</body>
+</html>

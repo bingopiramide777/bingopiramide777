@@ -103,6 +103,15 @@ class ServidorTest(unittest.TestCase):
         self.assertIn("claimMiningReward", html)
         self.assertIn("Abrir en MetaMask", html)
 
+    def test_la_pagina_de_validacion_institucional_se_sirve(self):
+        with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.puerto}/validacion-institucional.html", timeout=10) as r:
+            html = r.read().decode()
+        self.assertEqual(r.status, 200)
+        self.assertIn("InstitutionalAttestation", html)
+        self.assertIn("0xb8AE095350e8B141204b4bD61894be08EFed54fc", html)
+        self.assertIn("0xf95BC83D3892D39B85E1b347638F46b9eBff2910", html)
+
     def test_el_panel_tiene_boton_para_volver_al_juego(self):
         # El panel es otra página: en el móvil, sin este botón la única salida
         # era la flecha del navegador (y a veces cierra la app).
