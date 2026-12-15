@@ -231,3 +231,21 @@ El usuario trabaja desde el teléfono. Botones ≥44 px, `font-size:16px` en inp
 Falta pasarela de pago real, verificación de identidad en retiros, límite de
 recargas y HTTPS. En Venezuela las apuestas requieren autorización: el usuario
 fue avisado. "Pirámide" en un producto financiero tiene mala connotación.
+
+## Reclamo real BGP verificado (2026-12-15)
+- Página para firmar con MetaMask: `https://bingopiramide777-3w7x.onrender.com/reclamar-oraculo.html`
+  (commit `ac29cf7`). No usa `REPORT_SIGNER_KEY`: firma EIP-712 con la wallet del oráculo.
+- Tx real: `0xfb5a4acce66c8a187cf728ef198187166490e55e7741806e2d118e3af709a61d`,
+  bloque `99091171`, status `1`, de/hacia `0xb8AE...` / `0x9d83...`.
+- Vale: `reportHash=0x749c471b...`, unidades `3,2,100,4,5`, deadline `1797343122`;
+  firma EIP-712 de 65 bytes. `usedReport=true`; `lastClaimAt` actualizado; `claimCooldown=3600`.
+- Resultado: `MiningRewardClaimed` por `186000000000000000` (0,186 BGP).
+  `balanceOf(owner)=0,186 BGP`; `rewardPool=999.999,814 BGP`; `totalSupply=1.000.000 BGP`
+  (paga del fondo, no acuña). Gas: `167770` a `318443200000` wei/gas = `0,053425215664 POL`;
+  owner quedó con `40,39485381982209471 POL`.
+- La firma EIP-712 recupera `0xb8AE...`; la variante `abi.encode` recupera otra dirección.
+  **El contrato desplegado usa EIP-712.** El archivo local `contracts/bingopiramide777.sol`
+  está desactualizado (usa `abi.encode` y getters distintos); la fuente verificada en
+  PolygonScan es `Token.sol` (OpenZeppelin EIP712, dominio `BingoPiramide777`/`1`).
+- `/api/mining/config` sigue `configured:false` porque falta `REPORT_SIGNER_KEY` en Render;
+  la página MetaMask funciona sin esa variable.
