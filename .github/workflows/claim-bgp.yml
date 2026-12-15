@@ -1,0 +1,24 @@
+name: BGP real claim
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  claim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install ethers@6
+      - name: Send the real claim transaction
+        env:
+          REPORT_SIGNER_KEY: ${{ secrets.meta }}
+          MINING_CONTRACT: "0x9d83f357034ffc2e1a2fc5632b9214811bf7e8f0"
+          RPC_URL: "https://polygon-bor-rpc.publicnode.com"
+          CHAIN_ID: "137"
+        run: node scripts/claim_real.js
